@@ -89,3 +89,43 @@ export const Mobile: Story = {
     ariaLabel: 'Breadcrumb',
   },
 };
+
+const sevenItems: Breadcrumb[] = [
+  'Etusivu',
+  'Asuminen',
+  'Rakentaminen',
+  'Luvat',
+  'Rakennuslupa',
+  'Hakemus',
+  'Liitteet',
+].map((label) => ({ label, href: `/${label.toLowerCase()}` }));
+
+export const MobileMoreThanFiveItems: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    items: sevenItems,
+    isMobile: true,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const links = canvas.getAllByRole('link');
+
+    await expect(links).toHaveLength(1);
+    await expect(links[0]).toHaveTextContent('Hakemus');
+    await expect(links[0]).toHaveAttribute('href', '/hakemus');
+  },
+};
+
+export const MobileSingleItem: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    items: [{ label: 'Etusivu', href: '/' }],
+    isMobile: true,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.queryByRole('navigation')).not.toBeInTheDocument();
+    await expect(canvas.queryByRole('link')).not.toBeInTheDocument();
+  },
+};
