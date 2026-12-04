@@ -32,8 +32,7 @@ export function Breadcrumbs({ items, ariaLabel, className, isMobile }: Props) {
   const navigationLabel = ariaLabel || 'Murupolku';
 
   if (isMobile) {
-    const prevLevelItem =
-      displayedItems.length > 2 ? displayedItems[displayedItems.length - 2] : displayedItems[0];
+    const prevLevelItem = items.at(-2);
 
     if (!prevLevelItem) {
       return null;
