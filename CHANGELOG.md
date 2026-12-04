@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases before 1.0.0 bumped the minor version for breaking changes; from 1.0.0 on, a breaking change bumps the major version.
 
+## [Unreleased]
+
+### Upgrade notes
+
+- **Visual: `TextLink` is now only as wide as its text** (`width: fit-content`). A link you style as `display: block`, or render through `renderLink`, no longer fills its container's width ([#165](https://github.com/Tampere/Tampere-design-system/issues/165)).
+
+### Fixed
+
+- **A `TextLink` in a flex or grid column no longer stretches to the column's width**, so its focus ring and click target end at the text, e.g. in `Card` ([#165](https://github.com/Tampere/Tampere-design-system/issues/165)).
+
 ## [1.0.1] - 2026-11-27
 
 ### Upgrade notes

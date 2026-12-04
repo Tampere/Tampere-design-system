@@ -54,6 +54,9 @@ export const size = styleVariants({
 // can't be reliably exercised (same known gap as LabeledIconButton.stories.tsx).
 export const link = styleVariants({
   unvisited: {
+    // No effect inline; stops a flex/grid column from stretching the link's focus
+    // ring and click target past its text, as Button's root does (#165).
+    width: 'fit-content',
     color: states.default,
     textDecoration: 'underline',
     textDecorationThickness: components.link.underlineThickness,
@@ -72,6 +75,7 @@ export const link = styleVariants({
     },
   },
   visited: {
+    width: 'fit-content',
     color: states.visited,
     textDecoration: 'underline',
     textDecorationThickness: components.link.underlineThickness,
