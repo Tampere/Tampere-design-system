@@ -337,6 +337,28 @@ export const WithInlineTextLink: Story = {
   },
 };
 
+export const WithVisitedTextLink: Story = {
+  args: {
+    children: (
+      <>
+        <Typography variant="p1">Kuvaava teksti</Typography>
+        <TextLink href="#" visited>
+          Lue lisää
+        </TextLink>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole('link', { name: 'Lue lisää' });
+
+    // The visited variant sets its own `width`, so #165 needs covering separately.
+    const linkWidth = link.getBoundingClientRect().width;
+    const columnWidth = link.parentElement!.getBoundingClientRect().width;
+    await expect(linkWidth).toBeLessThan(columnWidth);
+  },
+};
+
 export const WithExternalTextLink: Story = {
   args: {
     children: (
