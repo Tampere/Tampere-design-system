@@ -323,6 +323,12 @@ export const WithInlineTextLink: Story = {
 
     await expect(link).toHaveAttribute('href', '#');
 
+    // Regression test (#165): the flex column used to stretch the link to its full
+    // width, widening the focus ring and click target past the text.
+    const linkWidth = link.getBoundingClientRect().width;
+    const columnWidth = link.parentElement!.getBoundingClientRect().width;
+    await expect(linkWidth).toBeLessThan(columnWidth);
+
     // Card has no onClick of its own — a TextLink in `children` must stay
     // independently focusable, the same guarantee `WithActions` already
     // covers for a nested Button.
