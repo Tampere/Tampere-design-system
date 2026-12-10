@@ -172,6 +172,7 @@ export const Select = ({
         variant="default"
         disabled={disabled}
         onClick={() => {
+          combobox.targetRef.current?.focus();
           props.onChange?.('');
           setValue('');
           setSelectedKey(null);

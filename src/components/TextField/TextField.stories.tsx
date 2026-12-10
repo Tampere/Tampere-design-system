@@ -91,6 +91,35 @@ export const WithClearButton: Story = {
   },
 };
 
+export const ClearReturnsFocus: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Clearable', showClearButton: true },
+  render: function Render(args) {
+    const [value, setValue] = useState('Initial text');
+    return (
+      <TextField
+        {...args}
+        value={value}
+        onChange={(event) => setValue(event.currentTarget.value)}
+        onClearButtonClick={() => setValue('')}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Clearable' });
+
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(input).toHaveValue('');
+    await expect(canvas.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    await expect(input).toHaveFocus();
+  },
+};
+
 export const Controlled: Story = {
   render: () => {
     const [args, updateArgs] = useArgs();

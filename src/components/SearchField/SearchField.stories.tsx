@@ -380,9 +380,13 @@ export const ClearInput: Story = {
 
     await userEvent.type(input, 'Ta');
 
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
     await expect(input).toHaveValue('');
+    await expect(canvas.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    await expect(input).toHaveFocus();
   },
 };
 

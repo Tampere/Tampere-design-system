@@ -101,6 +101,28 @@ export const WithHelperText: Story = {
   render: (args) => <Select {...args} />,
 };
 
+export const ClearReturnsFocus: Story = {
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Select' });
+
+    await userEvent.click(input);
+    await userEvent.click(await screen.findByRole('option', { name: 'Option 1' }));
+    await expect(input).toHaveValue('Option 1');
+
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(input).toHaveValue('');
+    await expect(canvas.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
+    await expect(input).toHaveFocus();
+    await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  },
+};
+
 export const WithSearchIcon: Story = {
   args: {
     inputLabel: 'Hae vaihtoehtoa',

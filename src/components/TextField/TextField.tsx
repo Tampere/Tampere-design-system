@@ -1,6 +1,7 @@
 import { TextInput, type TextInputProps } from '@mantine/core';
+import { useMergedRef } from '@mantine/hooks';
 import cx from 'clsx';
-import { Children, forwardRef, useEffect, useState } from 'react';
+import { Children, forwardRef, useEffect, useRef, useState } from 'react';
 import { CloseIcon } from '../../icons/CloseIcon.tsx';
 import { SearchIcon } from '../../icons/SearchIcon.tsx';
 import { mergeClassNames } from '../../utils.ts';
@@ -93,6 +94,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     },
     ref
   ) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const mergedRef = useMergedRef(inputRef, ref);
     const inputStatus = getInputStatus(error, disabled);
 
     // String(): the DOM stores numeric values as text, so `.length` must see them that way too (#200).
@@ -133,7 +136,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     return (
       <TextInput
         {...props}
-        ref={ref}
+        ref={mergedRef}
         onChange={(e) => {
           onChange?.(e);
           setTextValue(e.currentTarget.value);
@@ -155,6 +158,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             <IconButton
               aria-label={clearButtonLabel}
               onClick={() => {
+                inputRef.current?.focus();
                 setTextValue('');
                 onClearButtonClick?.();
               }}
