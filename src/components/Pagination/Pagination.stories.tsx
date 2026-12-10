@@ -1,13 +1,14 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-// react hooks not required here; story state is managed via Storybook args
 import { useArgs } from '@storybook/client-api';
 import { within } from '@storybook/testing-library';
-import { expect } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { Pagination } from './Pagination';
 
 const meta = {
   argTypes: {
+    'aria-label': { control: 'text' },
     pageCount: { control: 'number' },
     activePageIndex: { control: 'number' },
     maxVisiblePages: { control: 'number' },
@@ -19,6 +20,7 @@ const meta = {
     maxVisiblePages: 5,
     leftButtonLabel: 'Edellinen sivu',
     rightButtonLabel: 'Seuraava sivu',
+    onPageChange: fn(),
   },
   component: Pagination,
 } satisfies Meta<typeof Pagination>;
@@ -30,7 +32,6 @@ export const Primary: Story = {
   args: {
     pageCount: 5,
     activePageIndex: 0,
-    onPageChange: () => {},
     maxVisiblePages: 5,
     leftButtonLabel: 'Edellinen sivu',
     rightButtonLabel: 'Seuraava sivu',
@@ -42,6 +43,7 @@ export const Primary: Story = {
 
     return (
       <Pagination
+        aria-label={args['aria-label']}
         activePageIndex={activePageIndex}
         onPageChange={(idx) => {
           updateArgs({ activePageIndex: idx });
@@ -65,7 +67,6 @@ export const ChevronsPointCorrectDirections: Story = {
   args: {
     pageCount: 5,
     activePageIndex: 2,
-    onPageChange: () => {},
     leftButtonLabel: 'Previous',
     rightButtonLabel: 'Next',
   },
@@ -96,7 +97,6 @@ export const ChevronsHaveAccessibleNames: Story = {
   args: {
     pageCount: 5,
     activePageIndex: 2,
-    onPageChange: () => {},
     leftButtonLabel: 'Edellinen sivu',
     rightButtonLabel: 'Seuraava sivu',
   },
@@ -107,5 +107,97 @@ export const ChevronsHaveAccessibleNames: Story = {
     const right = canvas.getByLabelText('Seuraava sivu');
     await expect(left).toBeInTheDocument();
     await expect(right).toBeInTheDocument();
+  },
+};
+
+export const NavigationHasDefaultName: Story = {
+  tags: ['!dev', '!autodocs'],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('navigation')).toHaveAccessibleName('Sivutus');
+  },
+};
+
+export const NavigationHasCustomName: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { 'aria-label': 'Hakutulosten sivutus' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('navigation')).toHaveAccessibleName('Hakutulosten sivutus');
+  },
+};
+
+export const EllipsesAreDecorative: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { activePageIndex: 5, pageCount: 12 },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = within(canvas.getByRole('list'));
+    const ellipses = list.getAllByText('...');
+    await expect(ellipses).toHaveLength(2);
+    const items = list.getAllByRole('listitem');
+    await expect(items).toHaveLength(list.getAllByRole('button').length);
+  },
+};
+
+const pageBoundaryStory = {
+  tags: ['!dev', '!autodocs'],
+  args: { pageCount: 3, activePageIndex: 1 },
+  render: function Render(args) {
+    const [activePageIndex, setActivePageIndex] = useState(args.activePageIndex);
+    return (
+      <Pagination
+        {...args}
+        activePageIndex={activePageIndex}
+        onPageChange={(index) => {
+          args.onPageChange(index);
+          setActivePageIndex(index);
+        }}
+      />
+    );
+  },
+} satisfies Story;
+
+export const PreviousChevronRetainsFocusOnFirstPage: Story = {
+  ...pageBoundaryStory,
+  args: { ...pageBoundaryStory.args, onPageChange: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const { userEvent } = await import('vitest/browser');
+    const previous = canvas.getByRole('button', { name: 'Edellinen sivu' });
+    previous.focus();
+    await userEvent.keyboard('{Enter}');
+    const firstPage = await canvas.findByRole('button', { current: 'page', name: '1' });
+    await expect(previous).toHaveFocus();
+    await expect(previous).toHaveAttribute('aria-disabled', 'true');
+    await expect(previous).toHaveStyle({ cursor: 'default' });
+    await userEvent.keyboard('{Enter}');
+    previous.click();
+    await expect(args.onPageChange).toHaveBeenCalledTimes(1);
+    await expect(args.onPageChange).toHaveBeenCalledWith(0);
+    await userEvent.tab();
+    await waitFor(() => expect(firstPage).toHaveFocus());
+  },
+};
+
+export const NextChevronRetainsFocusOnLastPage: Story = {
+  ...pageBoundaryStory,
+  args: { ...pageBoundaryStory.args, onPageChange: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const { userEvent } = await import('vitest/browser');
+    const next = canvas.getByRole('button', { name: 'Seuraava sivu' });
+    next.focus();
+    await userEvent.keyboard(' ');
+    const lastPage = await canvas.findByRole('button', { current: 'page', name: '3' });
+    await expect(next).toHaveFocus();
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
+    await expect(next).toHaveStyle({ cursor: 'default' });
+    await userEvent.keyboard(' ');
+    next.click();
+    await expect(args.onPageChange).toHaveBeenCalledTimes(1);
+    await expect(args.onPageChange).toHaveBeenCalledWith(2);
+    await userEvent.tab({ shift: true });
+    await waitFor(() => expect(lastPage).toHaveFocus());
   },
 };

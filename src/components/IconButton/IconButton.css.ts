@@ -54,6 +54,8 @@ globalStyle(`${root}[data-size="xl"] svg`, {
   height: icon.size.extraLarge,
 });
 
+const disabledSelector = ':is(:disabled, [aria-disabled="true"])';
+
 function stateBlock(background: string, color: string, ring: typeof focusRing) {
   return style({
     color,
@@ -61,7 +63,7 @@ function stateBlock(background: string, color: string, ring: typeof focusRing) {
       '&:hover': { background },
       '&:focus-visible': { background, borderRadius: cornerRadius, ...ring },
       '&:active': { background },
-      '&:disabled': { background: 'none', cursor: 'default' },
+      [`&${disabledSelector}`]: { background: 'none', cursor: 'default' },
     },
   });
 }
@@ -86,14 +88,16 @@ const defaultVariant = stateBlock(
 globalStyle(`${inverted}:hover svg path`, { fill: iconButtonForeground.inverted.hover });
 globalStyle(`${inverted}:focus-visible svg path`, { fill: iconButtonForeground.inverted.focus });
 globalStyle(`${inverted}:active svg path`, { fill: iconButtonForeground.inverted.active });
-globalStyle(`${inverted}:disabled svg path`, { fill: iconButtonForeground.inverted.disabled });
+globalStyle(`${inverted}${disabledSelector} svg path`, {
+  fill: iconButtonForeground.inverted.disabled,
+});
 
 globalStyle(`${defaultVariant}:hover svg path`, { fill: iconButtonForeground.default.hover });
 globalStyle(`${defaultVariant}:focus-visible svg path`, {
   fill: iconButtonForeground.default.focus,
 });
 globalStyle(`${defaultVariant}:active svg path`, { fill: iconButtonForeground.default.active });
-globalStyle(`${defaultVariant}:disabled svg path`, {
+globalStyle(`${defaultVariant}${disabledSelector} svg path`, {
   fill: iconButtonForeground.default.disabled,
 });
 

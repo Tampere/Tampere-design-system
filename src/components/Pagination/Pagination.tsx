@@ -5,6 +5,8 @@ import { ChevronRightIcon } from '../../icons/ChevronRightIcon.tsx';
 import { leftButton, list, listItem, rightButton } from './Pagination.css.ts';
 
 interface Props {
+  /** Accessible name for the pagination landmark. Defaults to "Sivutus". */
+  'aria-label'?: string;
   pageCount: number;
   activePageIndex: number;
   onPageChange: (newPageIndex: number) => void;
@@ -45,13 +47,14 @@ function ListItem({ index, ...props }: ListItemProps) {
 
 function EllipsisItem() {
   return (
-    <List.Item>
+    <List.Item aria-hidden="true">
       <span className={listItem.root}>...</span>
     </List.Item>
   );
 }
 
 export function Pagination({
+  'aria-label': navigationLabel = 'Sivutus',
   pageCount,
   activePageIndex,
   onPageChange,
@@ -74,14 +77,20 @@ export function Pagination({
   const endPage = Math.min(startPage + visibleMiddlePages - 1, pageCount - 1);
   const displayLeftEllipsis = startPage > 1;
   const displayRightEllipsis = endPage < pageCount - 2;
+  const previousDisabled = activePageIndex <= 0;
+  const nextDisabled = activePageIndex >= pageCount - 1;
 
   return (
-    <Flex component={'nav'}>
+    <Flex component="nav" aria-label={navigationLabel}>
+      {/* Aria-disabled retains focus when a focused chevron reaches a boundary. */}
       <IconButton
         aria-label={leftButtonLabel}
-        disabled={activePageIndex === 0}
+        aria-disabled={previousDisabled || undefined}
+        tabIndex={previousDisabled ? -1 : undefined}
         onClick={() => {
-          onPageChange(activePageIndex - 1);
+          if (!previousDisabled) {
+            onPageChange(activePageIndex - 1);
+          }
         }}
         className={leftButton}
         size="lg"
@@ -118,9 +127,12 @@ export function Pagination({
       </List>
       <IconButton
         aria-label={rightButtonLabel}
-        disabled={activePageIndex === pageCount - 1}
+        aria-disabled={nextDisabled || undefined}
+        tabIndex={nextDisabled ? -1 : undefined}
         onClick={() => {
-          onPageChange(activePageIndex + 1);
+          if (!nextDisabled) {
+            onPageChange(activePageIndex + 1);
+          }
         }}
         className={rightButton}
         size="lg"
