@@ -323,11 +323,39 @@ export const WithInlineTextLink: Story = {
 
     await expect(link).toHaveAttribute('href', '#');
 
+    // Regression test (#165): the flex column used to stretch the link to its full
+    // width, widening the focus ring and click target past the text.
+    const linkWidth = link.getBoundingClientRect().width;
+    const columnWidth = link.parentElement!.getBoundingClientRect().width;
+    await expect(linkWidth).toBeLessThan(columnWidth);
+
     // Card has no onClick of its own — a TextLink in `children` must stay
     // independently focusable, the same guarantee `WithActions` already
     // covers for a nested Button.
     await userEvent.tab();
     await expect(link).toHaveFocus();
+  },
+};
+
+export const WithVisitedTextLink: Story = {
+  args: {
+    children: (
+      <>
+        <Typography variant="p1">Kuvaava teksti</Typography>
+        <TextLink href="#" visited>
+          Lue lisää
+        </TextLink>
+      </>
+    ),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole('link', { name: 'Lue lisää' });
+
+    // The visited variant sets its own `width`, so #165 needs covering separately.
+    const linkWidth = link.getBoundingClientRect().width;
+    const columnWidth = link.parentElement!.getBoundingClientRect().width;
+    await expect(linkWidth).toBeLessThan(columnWidth);
   },
 };
 
