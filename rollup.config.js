@@ -17,11 +17,13 @@ export default [
         file: pkg.main,
         format: 'cjs',
         sourcemap: true,
+        banner: "'use client';",
       },
       {
         file: pkg.module,
         format: 'esm',
         sourcemap: true,
+        banner: "'use client';",
       },
     ],
     plugins: [
@@ -39,7 +41,19 @@ export default [
         sourceMap: true,
       }),
       postcss({ minimize: true, sourceMap: true }),
-      terser(),
+      terser({ compress: { directives: false } }),
+      {
+        // Without the directive, React Server Components evaluate the bundle
+        // on the server, where createContext doesn't exist (#177).
+        name: 'require-use-client',
+        generateBundle(_, bundle) {
+          for (const [fileName, chunk] of Object.entries(bundle)) {
+            if (chunk.type === 'chunk' && !/^['"]use client['"];/.test(chunk.code)) {
+              this.error(`${fileName} must start with 'use client' (#177)`);
+            }
+          }
+        },
+      },
     ],
 
     external: ['react', 'react-dom'],
