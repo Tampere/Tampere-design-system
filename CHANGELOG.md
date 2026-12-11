@@ -9,10 +9,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Upgrade notes
 
 - **Visual: `TextLink` is now only as wide as its text** (`width: fit-content`). A link you style as `display: block`, or render through `renderLink`, no longer fills its container's width ([#165](https://github.com/Tampere/Tampere-design-system/issues/165)).
+- **Every export is now a client reference.** Server Components can render TREDS components, but can't read the token and style exports (`vars`, `primitives`, `brand`, `breakpoint`, `themeVariables`, `getTheme`, `visuallyHidden`) or pass functions such as the `renderLink` and `renderRoot` props or a Breadcrumbs item's `linkComponent`; do those in a `'use client'` file of your own ([#177](https://github.com/Tampere/Tampere-design-system/issues/177)).
+- Vite and Rollup builds now log the harmless "Module level directives cause errors when bundled" warning for `@tampere/treds` too, as they already do for Mantine's files ([#177](https://github.com/Tampere/Tampere-design-system/issues/177)).
 
 ### Fixed
 
 - **A `TextLink` in a flex or grid column no longer stretches to the column's width**, so its focus ring and click target end at the text, e.g. in `Card` ([#165](https://github.com/Tampere/Tampere-design-system/issues/165)).
+- **Importing `@tampere/treds` from a React Server Component (e.g. the Next.js App Router) no longer fails** with `createContext is not a function`. Both bundles now start with `'use client'` ([#177](https://github.com/Tampere/Tampere-design-system/issues/177)).
 
 ## [1.0.1] - 2026-11-27
 
