@@ -685,3 +685,18 @@ export const TagChipDismissIconMatchesIconSizeToken: Story = {
     await expect(style.height).toBe('18px');
   },
 };
+
+export const LongTagLabelStaysOnOneLine: Story = {
+  render: () => (
+    <div style={{ width: 160 }}>
+      <Chip onRemove={() => {}} removeLabel="Poista Hervannan valtaväylä" data-testid="tag">
+        Hervannan valtaväylä
+      </Chip>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const tag = within(canvasElement).getByTestId('tag');
+    // The label must not wrap out of the fixed-height pill background (#156).
+    await expect(tag.scrollHeight).toBeLessThanOrEqual(tag.clientHeight);
+  },
+};
