@@ -272,7 +272,7 @@ export const ShowsLoadingAfterThreeChars: Story = {
   ...stubbedGithubSearch(),
   play: async ({ canvasElement, parameters }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Tam');
     await expect(screen.queryByRole('progressbar')).toBeInTheDocument();
@@ -286,7 +286,7 @@ export const NoLoadingWithTwoChars: Story = {
   ...stubbedGithubSearch(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Ta');
     await expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -299,7 +299,7 @@ export const ShowsSearchResult: Story = {
 
   play: async ({ canvasElement, parameters }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Tampere/design');
     await waitFor(() => {
@@ -320,7 +320,7 @@ export const OpensItemOnSelect: Story = {
   play: async ({ canvasElement }) => {
     window.open = fn();
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Tampere/design');
     await waitFor(() => {
@@ -341,7 +341,7 @@ export const OpensItemOnEnter: Story = {
   play: async ({ canvasElement }) => {
     window.open = fn();
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Tampere/design');
     await waitFor(() => {
@@ -363,7 +363,7 @@ export const ShowsRateLimitError: Story = {
     const canvas = within(canvasElement);
     const message = 'GitHub rate limit exceeded. Try again in 30 seconds.';
 
-    await userEvent.type(canvas.getByRole('textbox'), 'Tam');
+    await userEvent.type(canvas.getByRole('combobox'), 'Tam');
     await waitFor(() => {
       expect(screen.getByRole('option', { name: message })).toBeInTheDocument();
     });
@@ -376,7 +376,7 @@ export const ClearInput: Story = {
   ...stubbedGithubSearch(),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Ta');
 
@@ -439,7 +439,7 @@ export const SearchButtonTriggersOnSearch: Story = {
   render: (args) => <SearchField {...args} />,
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.type(input, 'Alpha');
     await waitFor(() => {
@@ -520,7 +520,7 @@ export const ClearReturnsFocus: Story = {
   render: (args) => <SearchField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'Katuosoite' });
+    const input = canvas.getByRole('combobox', { name: 'Katuosoite' });
 
     await userEvent.type(input, 'Pi');
     await userEvent.tab();
@@ -529,5 +529,41 @@ export const ClearReturnsFocus: Story = {
 
     await expect(input).toHaveValue('');
     await expect(input).toHaveFocus();
+  },
+};
+
+// #194: the input follows the ARIA combobox pattern; aria-expanded tracks the visible list.
+export const ComboboxAttributes: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Primary.args, inputLabel: 'Katuosoite' },
+  render: (args) => <SearchField {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Katuosoite' });
+
+    await expect(input).toHaveAttribute('aria-autocomplete', 'list');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.type(input, 'Pi');
+    const listbox = screen.getByRole('listbox');
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    await expect(input).toHaveAttribute('aria-controls', listbox.id);
+
+    await userEvent.keyboard('{Escape}');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+// The dropdown stays "opened" but hidden when there's nothing to list; aria-expanded must say closed.
+export const NoDataIsNotExpanded: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Primary.args, data: [], inputLabel: 'Katuosoite' },
+  render: (args) => <SearchField {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Katuosoite' });
+
+    await userEvent.type(input, 'Pi');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
   },
 };
