@@ -1,6 +1,7 @@
 import { TextInput, type TextInputProps } from '@mantine/core';
+import { useId, useMergedRef } from '@mantine/hooks';
 import cx from 'clsx';
-import { Children, forwardRef, useEffect, useState } from 'react';
+import { Children, forwardRef, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CloseIcon } from '../../icons/CloseIcon.tsx';
 import { SearchIcon } from '../../icons/SearchIcon.tsx';
 import { mergeClassNames } from '../../utils.ts';
@@ -32,6 +33,7 @@ export interface TextFieldProps extends TextInputProps, React.AriaAttributes {
   error?: string; // Overrides TextInputProps error to be string for error message. Remove this if custom error components are needed.
   showSearchIcon?: boolean;
   showClearButton?: boolean;
+  /** Accessible name for the clear (✕) button. Default: Finnish. */
   clearButtonLabel?: string;
   endInstance?: React.ReactNode;
   onClearButtonClick?: () => void;
@@ -83,17 +85,39 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
       disabled,
       showSearchIcon,
       showClearButton,
-      clearButtonLabel,
+      clearButtonLabel = 'Tyhjennä kenttä',
       endInstance,
       onChange,
       onClearButtonClick,
       classNames,
       defaultValue,
+      id,
+      'aria-describedby': ariaDescribedBy,
+      errorProps,
+      descriptionProps,
       ...props
     },
     ref
   ) => {
     const inputStatus = getInputStatus(error, disabled);
+    const inputRef = useRef<HTMLInputElement>(null);
+    const mergedRef = useMergedRef(inputRef, ref);
+    const inputId = useId(id);
+    const descriptionText = helperText || mantineDescription;
+
+    // Mantine's Input always writes its own aria-describedby (even undefined) over ours, so
+    // re-apply it merged after every render; the ids follow Mantine's InputWrapper naming.
+    useLayoutEffect(() => {
+      const describedBy = [
+        error && (errorProps?.id || `${inputId}-error`),
+        descriptionText && (descriptionProps?.id || `${inputId}-description`),
+        ariaDescribedBy,
+      ]
+        .filter(Boolean)
+        .join(' ');
+      if (describedBy) inputRef.current?.setAttribute('aria-describedby', describedBy);
+      else inputRef.current?.removeAttribute('aria-describedby');
+    });
 
     // String(): the DOM stores numeric values as text, so `.length` must see them that way too (#200).
     const [textValue, setTextValue] = useState(String(defaultValue ?? ''));
@@ -133,7 +157,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     return (
       <TextInput
         {...props}
-        ref={ref}
+        ref={mergedRef}
+        id={inputId}
         onChange={(e) => {
           onChange?.(e);
           setTextValue(e.currentTarget.value);
@@ -144,8 +169,10 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
         disabled={disabled}
         // Joined with `||`, not `??`: an empty inputLabel would otherwise leave the input unnamed.
         label={inputLabel || mantineLabel}
-        description={helperText || mantineDescription}
+        description={descriptionText}
         error={error}
+        errorProps={errorProps}
+        descriptionProps={descriptionProps}
         inputContainer={(children) => (
           <InputContainer endInstance={endInstance}>{children}</InputContainer>
         )}
@@ -155,6 +182,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             <IconButton
               aria-label={clearButtonLabel}
               onClick={() => {
+                // Focus first: clearing unmounts this button, and focus would fall to <body> (#191).
+                inputRef.current?.focus();
                 setTextValue('');
                 onClearButtonClick?.();
               }}
