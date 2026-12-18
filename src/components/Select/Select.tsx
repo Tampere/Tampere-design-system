@@ -22,15 +22,18 @@ export interface SelectOptionGroup {
 /** SelectOptions are either list of items or list of grouped items with headers */
 export type SelectOptions = string[] | SelectOptionGroup[];
 
-export interface SelectProps {
+export interface SelectProps extends React.AriaAttributes {
   /**
    * Label for the input field. If not set, you must provide an aria-label for accessibility.
    */
   inputLabel?: string;
   helperText?: string;
   placeholder?: string;
+  /** Accessible name for the clear (✕) button shown when a value is selected. Default: Finnish. */
   clearButtonLabel?: string;
+  /** Accessible name for the chevron button while the list is closed. Default: Finnish. */
   expandButtonLabel?: string;
+  /** Accessible name for the chevron button while the list is open. Default: Finnish. */
   collapseButtonLabel?: string;
   /**
    * Message shown in the dropdown when no options match the search. If not set, nothing is shown.
@@ -69,12 +72,16 @@ export const Select = ({
   disabled,
   options,
   showSearchIcon,
-  clearButtonLabel,
-  expandButtonLabel,
-  collapseButtonLabel,
+  clearButtonLabel = 'Tyhjennä valinta',
+  expandButtonLabel = 'Näytä vaihtoehdot',
+  collapseButtonLabel = 'Piilota vaihtoehdot',
   noResultsMessage,
   classNames,
-  ...props
+  value: controlledValue,
+  onChange,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledby,
+  ...ariaProps
 }: SelectProps) => {
   const [search, setSearch] = useState('');
   const [value, setValue] = useState('');
@@ -87,6 +94,11 @@ export const Select = ({
     onDropdownOpen: () => setSearch(''),
   });
   const { dropdownOpened, toggleDropdown, closeDropdown, openDropdown } = combobox;
+
+  // Only without a visible label, so it can't override the label's accessible name (as in DateField).
+  const nameProps = inputLabel
+    ? {}
+    : { 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby };
 
   // Normalize both option shapes into a single list of groups so the filtering
   // and rendering below doesn't need to branch on which shape was passed.
@@ -172,7 +184,9 @@ export const Select = ({
         variant="default"
         disabled={disabled}
         onClick={() => {
-          props.onChange?.('');
+          // Focus first: clearing unmounts this button, and focus would fall to <body> (#191).
+          combobox.targetRef.current?.focus();
+          onChange?.('');
           setValue('');
           setSelectedKey(null);
           closeDropdown();
@@ -201,7 +215,7 @@ export const Select = ({
       store={combobox}
       onOptionSubmit={(optionKey) => {
         const label = optionKeyToLabel.get(optionKey) ?? optionKey;
-        props.onChange?.(label);
+        onChange?.(label);
         setValue(label);
         setSelectedKey(optionKey);
         closeDropdown();
@@ -210,11 +224,13 @@ export const Select = ({
     >
       <Combobox.Target>
         <TextField
+          {...ariaProps}
+          {...nameProps}
           unstyled
           tabIndex={0}
           required={required}
           disabled={disabled}
-          value={props.value ?? value}
+          value={controlledValue ?? value}
           classNames={classNames}
           helperText={helperText}
           inputLabel={inputLabel}
@@ -222,7 +238,7 @@ export const Select = ({
           clearButtonLabel={clearButtonLabel}
           error={error}
           onChange={(e) => {
-            props.onChange?.(e.currentTarget.value);
+            onChange?.(e.currentTarget.value);
             setValue(e.currentTarget.value);
             setSelectedKey(null);
             openDropdown();

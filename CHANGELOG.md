@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **A `TextLink` in a flex or grid column no longer stretches to the column's width**, so its focus ring and click target end at the text, e.g. in `Card` ([#165](https://github.com/Tampere/Tampere-design-system/issues/165)).
+- **`Select` passes `aria-label`, `aria-labelledby` and `aria-describedby` to its input.** They were dropped, so a `Select` without `inputLabel` had no accessible name. As in `DateField`, `aria-label` and `aria-labelledby` apply only when there is no `inputLabel` ([#195](https://github.com/Tampere/Tampere-design-system/issues/195)).
+- **`TextField` keeps a consumer's `aria-describedby`.** It was dropped, or replaced by the field's own helper and error text links; now both are announced ([#195](https://github.com/Tampere/Tampere-design-system/issues/195)).
+- **`Select`'s and `TextField`'s icon buttons have an accessible name by default.** Without the label props they get Finnish defaults: "Tyhjennä valinta", "Näytä vaihtoehdot" and "Piilota vaihtoehdot" in `Select`, "Tyhjennä kenttä" in `TextField` ([#192](https://github.com/Tampere/Tampere-design-system/issues/192)).
+- **Pressing the clear button in `TextField`, `Select` or `SearchField` keeps focus in the field.** Focus used to fall to the top of the page ([#191](https://github.com/Tampere/Tampere-design-system/issues/191)).
 
 ## [1.0.1] - 2026-11-27
 

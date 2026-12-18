@@ -229,3 +229,91 @@ export const DuplicateLabelAcrossGroups: Story = {
     await expect(reopenedDuplicates[1]).not.toHaveAttribute('data-combobox-selected', 'true');
   },
 };
+
+const districts = ['Hervanta', 'Kaleva', 'Tesoma'];
+
+// #195: without inputLabel, consumer ARIA attributes must reach the input.
+export const AriaLabelWithoutInputLabel: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <span id="district-label">Kaupunginosa (labelledby)</span>
+      <span id="district-hint">Valitse asuinalueesi</span>
+      <Select aria-label="Kaupunginosa" options={districts} />
+      <Select
+        aria-labelledby="district-label"
+        aria-describedby="district-hint"
+        options={districts}
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('textbox', { name: 'Kaupunginosa' })).toBeInTheDocument();
+    const labelled = canvas.getByRole('textbox', { name: 'Kaupunginosa (labelledby)' });
+    await expect(labelled).toHaveAccessibleDescription('Valitse asuinalueesi');
+  },
+};
+
+// A visible inputLabel wins: aria-label must not rename the field away from what is shown.
+export const InputLabelWinsOverAriaLabel: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Select inputLabel="Kaupunginosa" aria-label="Jotain muuta" options={districts} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('textbox', { name: 'Kaupunginosa' })).toBeInTheDocument();
+  },
+};
+
+// #192: the icon buttons are named even when no label props are passed.
+export const DefaultButtonLabels: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <Select inputLabel="Kaupunginosa" options={districts} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Kaupunginosa' });
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
+    await expect(canvas.getByRole('button', { name: 'Piilota vaihtoehdot' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
+
+    await expect(input).toHaveValue('Kaleva');
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä valinta' })).toBeInTheDocument();
+  },
+};
+
+export const CustomButtonLabels: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Expand' }));
+    await expect(canvas.getByRole('button', { name: 'Collapse' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+  },
+};
+
+// #191: clearing unmounts the focused clear button; focus must land on the input, not <body>.
+export const ClearReturnsFocus: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'District' });
+
+    await userEvent.click(input);
+    await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
+    await expect(input).toHaveValue('Kaleva');
+
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveFocus();
+    await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  },
+};
