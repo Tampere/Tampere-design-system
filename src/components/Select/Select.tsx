@@ -11,7 +11,6 @@ import {
   dropDownGroupLabel,
   dropDownOption,
   emptyMessage,
-  listOptions,
 } from './Select.css.ts';
 export interface SelectOptionGroup {
   /** Header shown above the group's options. */
@@ -255,7 +254,7 @@ export const Select = ({
         />
       </Combobox.Target>
       <Combobox.Dropdown className={dropDown}>
-        <Combobox.Options component={'div'} className={listOptions}>
+        <Combobox.Options component={'div'}>
           {selectOptions.length > 0
             ? selectOptions
             : noResultsMessage && (

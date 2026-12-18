@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`TextField` keeps a consumer's `aria-describedby`.** It was dropped, or replaced by the field's own helper and error text links; now both are announced ([#195](https://github.com/Tampere/Tampere-design-system/issues/195)).
 - **`Select`'s and `TextField`'s icon buttons have an accessible name by default.** Without the label props they get Finnish defaults: "Tyhjennä valinta", "Näytä vaihtoehdot" and "Piilota vaihtoehdot" in `Select`, "Tyhjennä kenttä" in `TextField` ([#192](https://github.com/Tampere/Tampere-design-system/issues/192)).
 - **Pressing the clear button in `TextField`, `Select` or `SearchField` keeps focus in the field.** Focus used to fall to the top of the page ([#191](https://github.com/Tampere/Tampere-design-system/issues/191)).
+- **`TextField`, `Select` and `SearchField` shrink to a narrow container** instead of overflowing it, e.g. when a `Select` value adds the clear button, or a `SearchField` shares a row in `AppHeader`'s multi-row layout at 320px ([#187](https://github.com/Tampere/Tampere-design-system/issues/187)).
+- **`Select` with a value no longer reserves extra space for its two icons.** The text now stops `input.spacing.horizontalSpacing` short of the clear button, 10px closer than before ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
+- **`Select`'s dropdown, borders included, is at most `select.dropDownMaxHeight` tall.** The cap was on the inner list, so padding and border made it about 10px taller ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
+- **`TextField` reserves no right padding for a `rightSection` that renders nothing**, such as `{show && <Icon />}` ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
 
 ## [1.0.1] - 2026-11-27
 

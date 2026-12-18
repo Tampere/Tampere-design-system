@@ -126,7 +126,8 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     // TextField padding is calculated based on which icons are shown in
     // right and left sections
     const hasClearButton = !!showClearButton && currentValue.length > 0;
-    const rightIconCount = hasClearButton ? 1 : Children.count(props.rightSection);
+    // toArray skips `cond && <Icon />` falsy values (#244); a Fragment still counts as one.
+    const rightIconCount = hasClearButton ? 1 : Children.toArray(props.rightSection).length;
     const hasRightSection = rightIconCount > 0;
     const hasLeftSection = !!showSearchIcon || !!props.leftSection;
 
