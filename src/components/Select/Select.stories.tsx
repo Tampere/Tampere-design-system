@@ -69,7 +69,7 @@ export const Disabled: Story = {
   render: (args) => <Select {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await expect(input).toBeDisabled();
 
@@ -120,14 +120,17 @@ export const NoSearchResults: Story = {
   render: (args) => <Select {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.click(input);
     await userEvent.type(input, 'xyz');
 
     // Dropdown content is portaled (Combobox defaults to `withinPortal: true`),
     // so it's queried via the global `screen`, not `canvas` scoped to canvasElement.
-    await expect(screen.getByText('Ei hakutuloksia')).toBeInTheDocument();
+    // The visible copy; the live region announcing it is covered by `NoResultsAnnounced`.
+    await expect(
+      screen.getByText('Ei hakutuloksia', { selector: '[aria-hidden="true"]' })
+    ).toBeVisible();
   },
 };
 
@@ -146,7 +149,7 @@ export const ManyOptionsScrollable: Story = {
   render: (args) => <Select {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.click(input);
 
@@ -173,7 +176,7 @@ export const GroupedOptions: Story = {
   render: (args) => <Select {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.click(input);
 
@@ -210,7 +213,7 @@ export const DuplicateLabelAcrossGroups: Story = {
   render: (args) => <Select {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox');
+    const input = canvas.getByRole('combobox');
 
     await userEvent.click(input);
 
@@ -246,8 +249,8 @@ export const AriaLabelWithoutInputLabel: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('textbox', { name: 'Kaupunginosa' })).toBeInTheDocument();
-    const labelled = canvas.getByRole('textbox', { name: 'Kaupunginosa (labelledby)' });
+    await expect(canvas.getByRole('combobox', { name: 'Kaupunginosa' })).toBeInTheDocument();
+    const labelled = canvas.getByRole('combobox', { name: 'Kaupunginosa (labelledby)' });
     await expect(labelled).toHaveAccessibleDescription('Valitse asuinalueesi');
   },
 };
@@ -258,7 +261,7 @@ export const InputLabelWinsOverAriaLabel: Story = {
   render: () => <Select inputLabel="Kaupunginosa" aria-label="Jotain muuta" options={districts} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('textbox', { name: 'Kaupunginosa' })).toBeInTheDocument();
+    await expect(canvas.getByRole('combobox', { name: 'Kaupunginosa' })).toBeInTheDocument();
   },
 };
 
@@ -268,7 +271,7 @@ export const DefaultButtonLabels: Story = {
   render: () => <Select inputLabel="Kaupunginosa" options={districts} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'Kaupunginosa' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
     await expect(canvas.getByRole('button', { name: 'Piilota vaihtoehdot' })).toBeInTheDocument();
@@ -304,7 +307,7 @@ export const ClearReturnsFocus: Story = {
   args: { inputLabel: 'District', options: districts },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'District' });
 
     await userEvent.click(input);
     await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
@@ -318,5 +321,91 @@ export const ClearReturnsFocus: Story = {
     await expect(input).toHaveValue('');
     await expect(input).toHaveFocus();
     await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  },
+};
+
+// #194: the input follows the ARIA combobox pattern.
+export const ComboboxAttributes: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+
+    await expect(input).toHaveAttribute('aria-autocomplete', 'list');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(input).not.toHaveAttribute('aria-controls');
+
+    input.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    const listbox = screen.getByRole('listbox');
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+    await expect(input).toHaveAttribute('aria-controls', listbox.id);
+
+    await userEvent.keyboard('{Escape}');
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+// #270: the chevron is skipped by Tab and hands focus to the input, so the arrow keys work.
+export const ChevronKeyboardFlow: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <Select {...args} />
+      <button type="button">Next</button>
+    </>
+  ),
+  args: { inputLabel: 'District', options: districts },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
+    await expect(screen.getByRole('listbox')).toBeInTheDocument();
+    await expect(input).toHaveFocus();
+
+    await userEvent.keyboard('{ArrowDown}');
+    const first = screen.getByRole('option', { name: 'Hervanta' });
+    await expect(input).toHaveAttribute('aria-activedescendant', first.id);
+    await userEvent.keyboard('{Enter}');
+    await expect(input).toHaveValue('Hervanta');
+
+    // Input → clear button → out of the Select, skipping the chevron.
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä valinta' })).toHaveFocus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Next' })).toHaveFocus();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
+    await expect(screen.getByRole('listbox')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Piilota vaihtoehdot' }));
+    await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  },
+};
+
+// #270: "no results" is announced from a live region outside the listbox, and only once.
+export const NoResultsAnnounced: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts, noResultsMessage: 'Ei hakutuloksia' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+    const status = canvas.getByRole('status');
+
+    await expect(status).toHaveTextContent('');
+    await userEvent.type(input, 'xyz');
+
+    await expect(status).toHaveTextContent('Ei hakutuloksia');
+    await expect(screen.getByRole('listbox')).not.toContainElement(status);
+    // The visible copy is hidden from AT so the message isn't read twice.
+    await expect(
+      screen.getByText('Ei hakutuloksia', { selector: '[aria-hidden="true"]' })
+    ).toBeVisible();
+    await expect(input).toHaveFocus();
+
+    await userEvent.clear(input);
+    await expect(status).toHaveTextContent('');
   },
 };

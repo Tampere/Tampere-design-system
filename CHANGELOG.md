@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Upgrade notes
 
 - **Visual: `TextLink` is now only as wide as its text** (`width: fit-content`). A link you style as `display: block`, or render through `renderLink`, no longer fills its container's width ([#165](https://github.com/Tampere/Tampere-design-system/issues/165)).
+- **`Select`'s and `SearchField`'s inputs now have `role="combobox"`.** Update tests that query them with `getByRole('textbox')` to use `getByRole('combobox')` ([#194](https://github.com/Tampere/Tampere-design-system/issues/194)).
+- **`Select`'s chevron button is no longer in the tab order.** Tab goes from the input to the clear button and out of the field; keyboard users open the list with Arrow Down ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
 
 ### Fixed
 
@@ -17,6 +19,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`TextField` keeps a consumer's `aria-describedby`.** It was dropped, or replaced by the field's own helper and error text links; now both are announced ([#195](https://github.com/Tampere/Tampere-design-system/issues/195)).
 - **`Select`'s and `TextField`'s icon buttons have an accessible name by default.** Without the label props they get Finnish defaults: "Tyhjennä valinta", "Näytä vaihtoehdot" and "Piilota vaihtoehdot" in `Select`, "Tyhjennä kenttä" in `TextField` ([#192](https://github.com/Tampere/Tampere-design-system/issues/192)).
 - **Pressing the clear button in `TextField`, `Select` or `SearchField` keeps focus in the field.** Focus used to fall to the top of the page ([#191](https://github.com/Tampere/Tampere-design-system/issues/191)).
+- **`Select` and `SearchField` follow the ARIA combobox pattern.** The input has `role="combobox"`, `aria-autocomplete="list"` and an `aria-expanded` that tells screen readers whether the option list is open ([#194](https://github.com/Tampere/Tampere-design-system/issues/194)).
+- **Pressing `Select`'s chevron moves focus to the input**, so the arrow keys browse the options it opened ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
+- **`Select` announces `noResultsMessage` to screen readers** when a search matches nothing ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
 
 ## [1.0.1] - 2026-11-27
 
