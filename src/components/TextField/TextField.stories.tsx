@@ -27,7 +27,6 @@ const meta = {
     required: false,
     showSearchIcon: false,
     showClearButton: false,
-    clearButtonLabel: 'Clear',
   },
 } satisfies Meta<typeof TextField>;
 
@@ -116,7 +115,7 @@ export const WithDefaultValue: Story = {
     await expect(input).toHaveValue('1.6.2026');
     await userEvent.type(input, '7');
     await expect(input).toHaveValue('1.6.20267');
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä kenttä' }));
     await expect(input).toHaveValue('');
   },
 };
@@ -176,7 +175,7 @@ export const NumericDefaultValue: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText('Amount');
     await expect(input).toHaveValue('123');
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä kenttä' }));
     await expect(input).toHaveValue('');
   },
 };
@@ -189,7 +188,7 @@ export const NumericControlledValue: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByLabelText('Amount')).toHaveValue('123');
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä kenttä' })).toBeInTheDocument();
   },
 };
 
@@ -260,7 +259,7 @@ export const ClearReturnsFocus: Story = {
 
     input.focus();
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä kenttä' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
 
     await expect(input).toHaveValue('');

@@ -29,9 +29,6 @@ const meta = {
     helperText: '',
     noResultsMessage: '',
     showSearchIcon: false,
-    clearButtonLabel: 'Clear',
-    expandButtonLabel: 'Expand',
-    collapseButtonLabel: 'Collapse',
   },
   component: Select,
 } satisfies Meta<typeof Select>;
@@ -284,7 +281,13 @@ export const DefaultButtonLabels: Story = {
 
 export const CustomButtonLabels: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: {
+    inputLabel: 'District',
+    options: districts,
+    clearButtonLabel: 'Clear',
+    expandButtonLabel: 'Expand',
+    collapseButtonLabel: 'Collapse',
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -309,7 +312,7 @@ export const ClearReturnsFocus: Story = {
 
     input.focus();
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä valinta' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
 
     await expect(input).toHaveValue('');
