@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`Select` and `SearchField` follow the ARIA combobox pattern.** The input has `role="combobox"`, `aria-autocomplete="list"` and an `aria-expanded` that tells screen readers whether the option list is open ([#194](https://github.com/Tampere/Tampere-design-system/issues/194)).
 - **Pressing `Select`'s chevron moves focus to the input**, so the arrow keys browse the options it opened ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
 - **`Select` announces `noResultsMessage` to screen readers** when a search matches nothing ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
+- **`Select`'s option list closes when keyboard focus leaves the field.** Before, it stayed open until a click elsewhere ([#288](https://github.com/Tampere/Tampere-design-system/issues/288)).
 
 ## [1.0.1] - 2026-11-27
 
