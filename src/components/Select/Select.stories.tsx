@@ -385,6 +385,36 @@ export const ChevronKeyboardFlow: Story = {
   },
 };
 
+// #288: the list closes when focus leaves the input, but not when its own scrollbar is pressed.
+export const ClosesWhenFocusLeaves: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: (args) => (
+    <>
+      <Select {...args} />
+      <button type="button">Next</button>
+    </>
+  ),
+  args: { inputLabel: 'District', options: districts },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+
+    input.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    const listbox = screen.getByRole('listbox');
+    // A scrollbar press is a mousedown on the dropdown itself, outside the options.
+    const scrollbarPress = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+    listbox.parentElement!.dispatchEvent(scrollbarPress);
+    await expect(scrollbarPress.defaultPrevented).toBe(true);
+    await expect(input).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Next' })).toHaveFocus();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+    await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  },
+};
+
 // #270: "no results" is announced from a live region outside the listbox, and only once.
 export const NoResultsAnnounced: Story = {
   tags: ['!dev', '!autodocs'],

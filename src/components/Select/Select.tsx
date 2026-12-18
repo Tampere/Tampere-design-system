@@ -265,11 +265,16 @@ export const Select = ({
           onClick={() => {
             toggleDropdown();
           }}
+          onBlur={() => closeDropdown()}
           showSearchIcon={showSearchIcon}
           rightSection={rightSectionIcons}
         />
       </Combobox.Target>
-      <Combobox.Dropdown className={dropDown}>
+      <Combobox.Dropdown
+        className={dropDown}
+        // Keeps focus in the input, so dragging the list's scrollbar doesn't blur it and close the list.
+        onMouseDown={(e) => e.preventDefault()}
+      >
         <Combobox.Options component={'div'} className={listOptions}>
           {selectOptions.length > 0
             ? selectOptions
