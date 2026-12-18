@@ -122,6 +122,8 @@ export function SearchField<T extends SearchFieldData>({
     [data, currentValue]
   );
 
+  const dropdownHidden = options.length === 0 && !isLoading;
+
   return (
     <Combobox
       offset={0}
@@ -137,9 +139,13 @@ export function SearchField<T extends SearchFieldData>({
       store={combobox}
     >
       <Flex {...(fillAvailableSpace && { flex: 1 })}>
-        <Combobox.Target>
+        {/* aria-expanded is set here, not by Mantine, because the dropdown stays "opened" but
+            hidden while there is nothing to list. */}
+        <Combobox.Target aria-expanded={combobox.dropdownOpened && !dropdownHidden}>
           <TextField
             {...props}
+            role="combobox"
+            aria-autocomplete="list"
             className={inputWrapper}
             placeholder={placeholder}
             value={currentValue}
@@ -187,7 +193,7 @@ export function SearchField<T extends SearchFieldData>({
         </Combobox.Target>
       </Flex>
 
-      <Combobox.Dropdown hidden={options.length === 0 && !isLoading} className={dropdown}>
+      <Combobox.Dropdown hidden={dropdownHidden} className={dropdown}>
         <Combobox.Options component={'ul'} className={listOptions}>
           {isLoading ? <LoadingOption /> : options}
         </Combobox.Options>

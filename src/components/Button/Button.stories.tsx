@@ -420,7 +420,7 @@ export const ControlHeightConsistency: Story = {
     const canvas = within(canvasElement);
 
     const textInput = canvas.getByRole('textbox', { name: 'Text input' });
-    const selectInput = canvas.getByRole('textbox', { name: 'Select picker' });
+    const selectInput = canvas.getByRole('combobox', { name: 'Select picker' });
     const primary = canvas.getByRole('button', { name: 'Primary' });
     const secondary = canvas.getByRole('button', { name: 'Secondary' });
     const tertiary = canvas.getByRole('button', { name: 'Tertiary' });
