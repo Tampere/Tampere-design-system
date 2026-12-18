@@ -309,3 +309,20 @@ export const CustomDescriptionId: Story = {
     );
   },
 };
+
+// #244: `cond && <Icon />` with a false condition is no icon, so no right padding is reserved.
+export const FalsyRightSectionReservesNoPadding: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <TextField inputLabel="Plain" />
+      <TextField inputLabel="Falsy section" rightSection={false} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const plain = canvas.getByRole('textbox', { name: 'Plain' });
+    const falsy = canvas.getByRole('textbox', { name: 'Falsy section' });
+    await expect(getComputedStyle(falsy).paddingRight).toBe(getComputedStyle(plain).paddingRight);
+  },
+};

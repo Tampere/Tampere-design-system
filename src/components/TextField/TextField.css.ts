@@ -15,13 +15,15 @@ const {
   },
 } = vars;
 
-// Width of one IconButton, as rendered in a section: its min touch target plus its own padding.
-const iconButtonWidth = `calc(${iconButton.minTouchTarget} + ${iconButton.padding} * 2)`;
+// Width of one IconButton as rendered: border-box, so its padding is already inside (#244).
+const iconButtonWidth = iconButton.minTouchTarget;
 
+// min-width: 0 down the chain to the input, so the field shrinks in a narrow parent (#187).
 export const root = style({
   display: 'flex',
   flexDirection: 'column',
   gap: inputVars.spacing.verticalSpacing,
+  minWidth: 0,
 });
 
 export const wrapper = style({
@@ -30,11 +32,13 @@ export const wrapper = style({
   alignItems: 'center',
   position: 'relative', // For left and right sections positioning
   flex: 1,
+  minWidth: 0,
 });
 
 // Container for input and endInstance
 export const inputContainer = style({
   display: 'flex',
+  minWidth: 0,
 });
 
 export const section = style({
@@ -55,6 +59,7 @@ globalStyle(`${section}[data-position="right"]`, {
 
 export const inputRoot = style({
   flex: 1,
+  minWidth: 0,
   borderRadius: cornerRadius,
   fontSize: inputVars.font.text.fontSize,
   lineHeight: inputVars.font.text.lineHeight,
@@ -100,7 +105,8 @@ export const rightSectionPadding = styleVariants({
     paddingRight: `calc(${inputVars.padding.horizontal} * 3)`,
   },
   double: {
-    paddingRight: `calc(${inputVars.padding.horizontal} + ${iconButtonWidth} * 2 + ${spacing[1]} + ${inputVars.spacing.horizontalSpacing})`,
+    // Minus the border: the section is offset from the outer edge, the padding from inside it.
+    paddingRight: `calc(${inputVars.padding.horizontal} + ${iconButtonWidth} * 2 + ${spacing[1]} + ${inputVars.spacing.horizontalSpacing} - ${inputVars.stroke.weight.default})`,
   },
 });
 

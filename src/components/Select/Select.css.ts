@@ -21,12 +21,10 @@ const textBase = style({
   lineHeight: input.font.label.lineHeight,
 });
 
+// The cap sits on the outer surface so it includes the dropdown's padding and border (#244).
 export const dropDown = style({
   border: `${input.stroke.weight.default} solid ${divider}`,
   borderTop: 'none',
-});
-
-export const listOptions = style({
   maxHeight: select.dropDownMaxHeight,
   overflowY: 'auto',
 });
