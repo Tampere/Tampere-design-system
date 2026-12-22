@@ -567,3 +567,26 @@ export const NoDataIsNotExpanded: Story = {
     await expect(input).toHaveAttribute('aria-expanded', 'false');
   },
 };
+
+// #187: next to a fixed-width sibling in a narrow row, the search button must stay inside
+// the field's share of the row rather than slide under the sibling.
+export const NarrowFlexRow: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Primary.args, inputLabel: '', 'aria-label': 'Hae' },
+  render: (args) => (
+    <div style={{ display: 'flex', width: 288 }}>
+      <div style={{ display: 'flex', flex: '1 0 0', minWidth: 0 }} data-testid="slot">
+        <SearchField {...args} fillAvailableSpace />
+      </div>
+      <button type="button" style={{ width: 104, flexShrink: 0 }}>
+        Valikko
+      </button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const slotRight = canvas.getByTestId('slot').getBoundingClientRect().right;
+    const searchButton = canvas.getByRole('button', { name: 'Search' });
+    await expect(searchButton.getBoundingClientRect().right).toBeLessThanOrEqual(slotRight);
+  },
+};

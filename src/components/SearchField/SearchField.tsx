@@ -138,7 +138,8 @@ export function SearchField<T extends SearchFieldData>({
       }}
       store={combobox}
     >
-      <Flex {...(fillAvailableSpace && { flex: 1 })}>
+      {/* miw: lets TextField's min-width: 0 chain shrink in a narrow parent (#187). */}
+      <Flex miw={0} {...(fillAvailableSpace && { flex: 1 })}>
         {/* aria-expanded is set here, not by Mantine, because the dropdown stays "opened" but
             hidden while there is nothing to list. */}
         <Combobox.Target aria-expanded={combobox.dropdownOpened && !dropdownHidden}>

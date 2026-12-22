@@ -155,8 +155,11 @@ export const ManyOptionsScrollable: Story = {
 
     // Dropdown content is portaled (Combobox defaults to `withinPortal: true`),
     // so it's queried via the global `screen`, not `canvas` scoped to canvasElement.
-    const listbox = screen.getByRole('listbox');
-    await expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight);
+    // The cap is on the outer dropdown, so padding and border are inside it (#244).
+    const dropdown = screen.getByRole('listbox').parentElement!;
+    const maxHeight = parseFloat(getComputedStyle(dropdown).maxHeight);
+    await expect(dropdown.getBoundingClientRect().height).toBeLessThanOrEqual(maxHeight);
+    await expect(dropdown.scrollHeight).toBeGreaterThan(dropdown.clientHeight);
   },
 };
 
@@ -437,5 +440,51 @@ export const NoResultsAnnounced: Story = {
 
     await userEvent.clear(input);
     await expect(status).toHaveTextContent('');
+  },
+};
+
+// #187: a selected value adds the clear button and its padding; the field must not outgrow
+// a narrow container.
+export const NarrowContainer: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  render: (args) => (
+    <div style={{ width: 288 }} data-testid="column">
+      <Select {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+    const columnWidth = canvas.getByTestId('column').getBoundingClientRect().width;
+
+    await expect(input.getBoundingClientRect().width).toBe(columnWidth);
+    await userEvent.click(input);
+    await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
+    await expect(input.getBoundingClientRect().width).toBe(columnWidth);
+  },
+};
+
+// #244: with clear + chevron shown, the text stops horizontalSpacing short of the clear button.
+export const TwoIconPadding: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+    await userEvent.click(input);
+    await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
+    input.blur(); // measure at the resting border width, not the thicker focus border
+
+    const style = getComputedStyle(input);
+    const textRight =
+      input.getBoundingClientRect().right -
+      parseFloat(style.borderRightWidth) -
+      parseFloat(style.paddingRight);
+    const clearLeft = canvas
+      .getByRole('button', { name: 'Tyhjennä valinta' })
+      .getBoundingClientRect().left;
+    // inputRoot's `gap` holds input.spacing.horizontalSpacing, resolved for this breakpoint.
+    await expect(clearLeft - textRight).toBeCloseTo(parseFloat(style.columnGap), 0);
   },
 };

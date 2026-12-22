@@ -26,6 +26,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Pressing `Select`'s chevron moves focus to the input**, so the arrow keys browse the options it opened ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
 - **`Select` announces `noResultsMessage` to screen readers** when a search matches nothing ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
 - **`Select`'s option list closes when keyboard focus leaves the field.** Before, it stayed open until a click elsewhere ([#288](https://github.com/Tampere/Tampere-design-system/issues/288)).
+- **`TextField`, `Select` and `SearchField` shrink to a narrow container** instead of overflowing it, e.g. when a `Select` value adds the clear button, or a `SearchField` shares a row in `AppHeader`'s multi-row layout at 320px ([#187](https://github.com/Tampere/Tampere-design-system/issues/187)).
+- **`Select` with a value no longer reserves extra space for its two icons.** The text now stops `input.spacing.horizontalSpacing` short of the clear button, 10px closer than before ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
+- **`Select`'s dropdown, borders included, is at most `select.dropDownMaxHeight` tall.** The cap was on the inner list, so padding and border made it about 10px taller ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
+- **`TextField` reserves no right padding for a `rightSection` that renders nothing**, such as `{show && <Icon />}` ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
 
 ## [1.0.1] - 2026-11-27
 

@@ -12,7 +12,6 @@ import {
   dropDownGroupLabel,
   dropDownOption,
   emptyMessage,
-  listOptions,
 } from './Select.css.ts';
 export interface SelectOptionGroup {
   /** Header shown above the group's options. */
@@ -275,7 +274,7 @@ export const Select = ({
         // Keeps focus in the input, so dragging the list's scrollbar doesn't blur it and close the list.
         onMouseDown={(e) => e.preventDefault()}
       >
-        <Combobox.Options component={'div'} className={listOptions}>
+        <Combobox.Options component={'div'}>
           {selectOptions.length > 0
             ? selectOptions
             : noResultsMessage && (
