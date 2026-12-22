@@ -2,6 +2,7 @@ import { Combobox, useCombobox } from '@mantine/core';
 import { useState } from 'react';
 import { ChevronDownIcon } from '../../icons/ChevronDownIcon.tsx';
 import { CloseIcon } from '../../icons/CloseIcon.tsx';
+import { visuallyHidden } from '../../theme';
 
 import { IconButton } from '../IconButton';
 import { TextField } from '../TextField';
@@ -196,18 +197,30 @@ export const Select = ({
         <CloseIcon />
       </IconButton>
     ),
+    // Out of the tab order (APG combobox pattern): keyboard users open the list from the input
+    // with Arrow Down; focus goes to the input so the arrow keys browse the options (#270).
     <IconButton
       key="chevron"
       aria-label={dropdownOpened ? collapseButtonLabel : expandButtonLabel}
       variant="default"
       disabled={disabled}
-      onMouseDown={(e) => e.nativeEvent.stopPropagation()}
-      onClick={() => toggleDropdown()}
+      tabIndex={-1}
+      onMouseDown={(e) => {
+        // preventDefault keeps focus in the input instead of a blur/refocus round trip.
+        e.preventDefault();
+        e.nativeEvent.stopPropagation();
+      }}
+      onClick={() => {
+        combobox.targetRef.current?.focus();
+        toggleDropdown();
+      }}
       size={'sm'}
     >
       <ChevronDownIcon className={dropdownOpened ? chevronOpen : undefined} />
     </IconButton>,
   ].filter(Boolean);
+
+  const showNoResults = dropdownOpened && selectOptions.length === 0 && !!noResultsMessage;
 
   return (
     <Combobox
@@ -222,10 +235,12 @@ export const Select = ({
       }}
       disabled={disabled}
     >
-      <Combobox.Target>
+      <Combobox.Target withExpandedAttribute>
         <TextField
           {...ariaProps}
           {...nameProps}
+          role="combobox"
+          aria-autocomplete="list"
           unstyled
           tabIndex={0}
           required={required}
@@ -250,19 +265,31 @@ export const Select = ({
           onClick={() => {
             toggleDropdown();
           }}
+          onBlur={() => closeDropdown()}
           showSearchIcon={showSearchIcon}
           rightSection={rightSectionIcons}
         />
       </Combobox.Target>
-      <Combobox.Dropdown className={dropDown}>
+      <Combobox.Dropdown
+        className={dropDown}
+        // Keeps focus in the input, so dragging the list's scrollbar doesn't blur it and close the list.
+        onMouseDown={(e) => e.preventDefault()}
+      >
         <Combobox.Options component={'div'} className={listOptions}>
           {selectOptions.length > 0
             ? selectOptions
             : noResultsMessage && (
-                <Combobox.Empty className={emptyMessage}>{noResultsMessage}</Combobox.Empty>
+                // Hidden from AT: the live region below announces it, so it isn't read twice.
+                <Combobox.Empty className={emptyMessage} aria-hidden="true">
+                  {noResultsMessage}
+                </Combobox.Empty>
               )}
         </Combobox.Options>
       </Combobox.Dropdown>
+      {/* Outside the listbox and always mounted, so a change of its text is announced (#270). */}
+      <span role="status" className={visuallyHidden}>
+        {showNoResults ? noResultsMessage : ''}
+      </span>
     </Combobox>
   );
 };

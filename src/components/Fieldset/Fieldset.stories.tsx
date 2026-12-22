@@ -430,7 +430,7 @@ export const WithMixedInputs: Story = {
     const canvas = within(canvasElement);
     const fields = [
       canvas.getByRole('textbox', { name: 'Nimi' }),
-      canvas.getByRole('textbox', { name: 'Yhteydenottotapa' }),
+      canvas.getByRole('combobox', { name: 'Yhteydenottotapa' }),
     ];
 
     // Each field keeps its own label — unlike a single-field Fieldset, a
