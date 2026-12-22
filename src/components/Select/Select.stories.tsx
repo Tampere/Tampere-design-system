@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { within, userEvent, screen } from '@storybook/testing-library';
+import { useState } from 'react';
 import { expect } from 'storybook/test';
 import { Select } from './Select';
 
@@ -486,5 +487,50 @@ export const TwoIconPadding: Story = {
       .getBoundingClientRect().left;
     // inputRoot's `gap` holds input.spacing.horizontalSpacing, resolved for this breakpoint.
     await expect(clearLeft - textRight).toBeCloseTo(parseFloat(style.columnGap), 0);
+  },
+};
+
+// #289: the clear button and the highlighted option follow a controlled value, also when the
+// app changes it.
+export const ControlledValue: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  render: function Render(args) {
+    const [value, setValue] = useState('Kaleva');
+    return (
+      <>
+        <button type="button" onClick={() => setValue('Tesoma')}>
+          Set
+        </button>
+        <button type="button" onClick={() => setValue('')}>
+          Reset
+        </button>
+        <Select {...args} value={value} onChange={setValue} />
+      </>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'District' });
+
+    const expectSelected = async (label: string) => {
+      await expect(input).toHaveValue(label);
+      await expect(canvas.queryAllByRole('button', { name: 'Tyhjennä valinta' })).toHaveLength(
+        label ? 1 : 0
+      );
+      await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
+      const highlighted = screen
+        .getAllByRole('option')
+        .filter((option) => option.hasAttribute('data-combobox-selected'));
+      await expect(highlighted.map((option) => option.textContent)).toEqual(label ? [label] : []);
+    };
+
+    await expectSelected('Kaleva');
+    await userEvent.click(screen.getByRole('option', { name: 'Hervanta' }));
+    await expectSelected('Hervanta');
+    await userEvent.click(canvas.getByRole('button', { name: 'Set' }));
+    await expectSelected('Tesoma');
+    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await expectSelected('');
   },
 };

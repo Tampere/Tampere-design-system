@@ -85,6 +85,7 @@ export const Select = ({
 }: SelectProps) => {
   const [search, setSearch] = useState('');
   const [value, setValue] = useState('');
+  const currentValue = controlledValue ?? value;
   // Disambiguates a duplicate label across groups — `value` alone can't.
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const combobox = useCombobox({
@@ -113,6 +114,10 @@ export const Select = ({
       optionKeyToLabel.set(getOptionKey(group.group, item), item);
     });
   });
+
+  // Ignored once the app has changed the value to something else than the picked option (#289).
+  const currentKey =
+    selectedKey !== null && optionKeyToLabel.get(selectedKey) === currentValue ? selectedKey : null;
 
   const searchQuery = search.toLowerCase().trim();
 
@@ -152,7 +157,7 @@ export const Select = ({
           className={dropDownOption}
           value={optionKey}
           key={`${groupIdx}-${itemIdx}`}
-          selected={selectedKey !== null ? optionKey === selectedKey : item === value}
+          selected={currentKey !== null ? optionKey === currentKey : item === currentValue}
         >
           {item}
         </Combobox.Option>
@@ -177,7 +182,7 @@ export const Select = ({
   // Array so TextField can count the icons itself and size its reserved
   // padding accordingly — see TextField's `getRightSectionSize`.
   const rightSectionIcons = [
-    !!value && (
+    !!currentValue && (
       <IconButton
         key="clear"
         aria-label={clearButtonLabel}
@@ -244,7 +249,7 @@ export const Select = ({
           tabIndex={0}
           required={required}
           disabled={disabled}
-          value={controlledValue ?? value}
+          value={currentValue}
           classNames={classNames}
           helperText={helperText}
           inputLabel={inputLabel}
