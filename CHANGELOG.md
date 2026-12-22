@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Releases before 1.0.0 bumped the minor version for breaking changes; from 1.0.0 on, a breaking change bumps the major version.
 
-## [Unreleased]
+## [1.0.2] - 2026-12-22
 
 ### Upgrade notes
 
@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Vite and Rollup builds now log the harmless "Module level directives cause errors when bundled" warning for `@tampere/treds` too, as they already do for Mantine's files ([#177](https://github.com/Tampere/Tampere-design-system/issues/177)).
 - **`Select`'s and `SearchField`'s inputs now have `role="combobox"`.** Update tests that query them with `getByRole('textbox')` to use `getByRole('combobox')` ([#194](https://github.com/Tampere/Tampere-design-system/issues/194)).
 - **`Select`'s chevron button is no longer in the tab order.** Tab goes from the input to the clear button and out of the field; keyboard users open the list with Arrow Down ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
+- **`Select` now renders a visually hidden `role="status"` element next to the field.** It announces `noResultsMessage`. Check `:last-child` styles and tests that use `getByRole('status')` ([#270](https://github.com/Tampere/Tampere-design-system/issues/270)).
+- **Visual: a removable `Chip` keeps its label on one line.** A long label no longer spills out of the pill, but can make the chip wider than its container ([#156](https://github.com/Tampere/Tampere-design-system/issues/156)).
 
 ### Fixed
 
@@ -31,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`Select`'s dropdown, borders included, is at most `select.dropDownMaxHeight` tall.** The cap was on the inner list, so padding and border made it about 10px taller ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
 - **`TextField` reserves no right padding for a `rightSection` that renders nothing**, such as `{show && <Icon />}` ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
 - **`Select`'s clear button and highlighted option follow a controlled `value`.** They reacted only to the user's own choices, so a prefilled `Select` had no clear button, and resetting `value` left the old option highlighted ([#289](https://github.com/Tampere/Tampere-design-system/issues/289)).
+- **`Breadcrumbs` with `isMobile` shows no back link when `items` has only one page.** It used to link to the current page itself ([#206](https://github.com/Tampere/Tampere-design-system/issues/206)).
 
 ## [1.0.1] - 2026-11-27
 
