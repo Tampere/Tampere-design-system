@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { Stack } from '@mantine/core';
+import { type ReactNode, useState } from 'react';
+import { Portal, Stack } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { within, userEvent } from '@storybook/testing-library';
-import { expect } from 'storybook/test';
+import { expect, fn, screen, waitFor } from 'storybook/test';
 import {
   Table,
   TableBody,
@@ -12,6 +11,8 @@ import {
   TableHeaderCell,
   TableRow,
 } from './Table';
+import { Button } from '../Button';
+import { Checkbox } from '../Checkbox';
 import { Pagination } from '../Pagination';
 // react hooks not required here; story pagination state is managed via Storybook args
 import { useArgs } from '@storybook/client-api';
@@ -28,6 +29,8 @@ const meta = {
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const testOnly = ['!dev', '!autodocs'];
 
 const columns = [
   'Kellonaika',
@@ -128,46 +131,187 @@ export const Primary: Story = {
   },
 };
 
+const people = [
+  { name: 'Matti Meikäläinen', unit: 'Kirjastopalvelut' },
+  { name: 'Maija Mallikas', unit: 'Liikuntapalvelut' },
+  { name: 'Teppo Testaaja', unit: 'Museopalvelut' },
+];
+
+function SelectableTable({
+  renderAction,
+  onRowClick,
+}: {
+  renderAction?: (name: string) => ReactNode;
+  onRowClick?: () => void;
+}) {
+  const [selectedNames, setSelectedNames] = useState<string[]>([]);
+
+  return (
+    <Table>
+      <TableHeader title="Henkilöstö">
+        <TableRow>
+          <TableHeaderCell scope="col">Valinta</TableHeaderCell>
+          <TableHeaderCell scope="col">Nimi</TableHeaderCell>
+          <TableHeaderCell scope="col">Yksikkö</TableHeaderCell>
+          {renderAction && <TableHeaderCell scope="col">Toiminnot</TableHeaderCell>}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {people.map(({ name, unit }) => {
+          const selected = selectedNames.includes(name);
+          const setSelected = (next: boolean) =>
+            setSelectedNames((names) =>
+              next ? [...names, name] : names.filter((other) => other !== name)
+            );
+
+          return (
+            <TableRow
+              key={name}
+              selected={selected}
+              onSelectedChange={(next) => {
+                onRowClick?.();
+                setSelected(next);
+              }}
+            >
+              <TableCell>
+                <Checkbox
+                  label={`Valitse ${name}`}
+                  checked={selected}
+                  onChange={(event) => setSelected(event.currentTarget.checked)}
+                />
+              </TableCell>
+              <TableCell>{name}</TableCell>
+              <TableCell>{unit}</TableCell>
+              {renderAction && <TableCell>{renderAction(name)}</TableCell>}
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
+  );
+}
+
 export const SelectableRows: Story = {
-  render: () => {
-    const SelectableTable = () => {
-      const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-      return (
-        <Table>
-          <TableBody>
-            {['Row one', 'Row two'].map((label, index) => (
-              <TableRow
-                key={label}
-                selected={selectedIndex === index}
-                onSelectedChange={(selected) => setSelectedIndex(selected ? index : null)}
-              >
-                <TableCell>{label}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      );
-    };
-    return <SelectableTable />;
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Every selectable row needs a control of its own, such as a checkbox named after the row. Clicking elsewhere on the row is only a shortcut for mouse users.',
+      },
+    },
   },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const firstRow = canvas.getByText('Row one').closest('tr') as HTMLElement;
-    const secondRow = canvas.getByText('Row two').closest('tr') as HTMLElement;
+  render: () => <SelectableTable />,
+};
 
-    await expect(firstRow.className).not.toMatch(/selected/);
-    await expect(firstRow).toHaveAttribute('aria-selected', 'false');
-    await userEvent.click(firstRow);
-    await expect(firstRow.className).toMatch(/selected/);
-    await expect(firstRow).toHaveAttribute('aria-selected', 'true');
+const expectSelected = async (checkbox: HTMLElement, selected: boolean) => {
+  const row = checkbox.closest('tr');
+  await waitFor(() => expect(row).toHaveAttribute('aria-selected', String(selected)));
+  await expect((checkbox as HTMLInputElement).checked).toBe(selected);
+  if (selected) await expect(row).toHaveClass('selected');
+  else await expect(row).not.toHaveClass('selected');
+};
 
-    // Selecting the second row deselects the first — selection state lives in
-    // React (the story's useState), not in the DOM, so this could not have
-    // worked correctly under the old classList-mutation implementation.
-    await userEvent.click(secondRow);
-    await expect(secondRow.className).toMatch(/selected/);
-    await expect(secondRow).toHaveAttribute('aria-selected', 'true');
-    await expect(firstRow.className).not.toMatch(/selected/);
-    await expect(firstRow).toHaveAttribute('aria-selected', 'false');
+export const SelectableRowsKeyboard: Story = {
+  tags: testOnly,
+  render: () => <SelectableTable />,
+  play: async ({ canvas, userEvent }) => {
+    for (const { name } of people) {
+      const checkbox = canvas.getByRole('checkbox', { name: `Valitse ${name}` });
+      await userEvent.tab();
+      await expect(checkbox).toHaveFocus();
+      await userEvent.keyboard(' ');
+      await expectSelected(checkbox, true);
+      await userEvent.keyboard(' ');
+      await expectSelected(checkbox, false);
+    }
+  },
+};
+
+const onRowClick = fn();
+
+export const SelectableRowsClick: Story = {
+  tags: testOnly,
+  render: () => <SelectableTable onRowClick={onRowClick} />,
+  play: async ({ canvas, userEvent }) => {
+    const checkbox = canvas.getByRole('checkbox', { name: 'Valitse Matti Meikäläinen' });
+    const targets = [
+      // The row must stay out of these: the checkbox already changes the selection.
+      { target: checkbox, rowClicks: 0 },
+      { target: canvas.getByText('Valitse Matti Meikäläinen'), rowClicks: 0 },
+      { target: canvas.getByRole('cell', { name: 'Matti Meikäläinen' }), rowClicks: 1 },
+      { target: checkbox.closest('td')!, rowClicks: 1 },
+    ];
+
+    for (const { target, rowClicks } of targets) {
+      for (const selected of [true, false]) {
+        onRowClick.mockClear();
+        await userEvent.click(target);
+        await expectSelected(checkbox, selected);
+        await expect(onRowClick).toHaveBeenCalledTimes(rowClicks);
+      }
+    }
+  },
+};
+
+export const SelectableRowsWithActions: Story = {
+  tags: testOnly,
+  render: () => (
+    <SelectableTable
+      renderAction={(name) => (
+        <>
+          <Button aria-label={`Muokkaa: ${name}`}>Muokkaa</Button>
+          <a href="#avaa" aria-label={`Avaa: ${name}`} onClick={(event) => event.preventDefault()}>
+            Avaa
+          </a>
+          <span role="button" tabIndex={0} aria-label={`Poista: ${name}`}>
+            Poista
+          </span>
+          {/* React bubbles a portal's clicks to the row even though the DOM doesn't. */}
+          <Portal>
+            <p>Ikkuna: {name}</p>
+          </Portal>
+        </>
+      )}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const checkbox = canvas.getByRole('checkbox', { name: 'Valitse Matti Meikäläinen' });
+
+    for (const target of [
+      canvas.getByRole('button', { name: 'Muokkaa: Matti Meikäläinen' }),
+      canvas.getByRole('link', { name: 'Avaa: Matti Meikäläinen' }),
+      canvas.getByRole('button', { name: 'Poista: Matti Meikäläinen' }),
+      await screen.findByText('Ikkuna: Matti Meikäläinen'),
+    ]) {
+      await userEvent.click(target);
+      await expectSelected(checkbox, false);
+    }
+  },
+};
+
+export const SelectableRowWithTabIndex: Story = {
+  tags: testOnly,
+  render: () => {
+    const [selected, setSelected] = useState(false);
+    return (
+      <Table>
+        <TableBody>
+          <TableRow tabIndex={-1} selected={selected} onSelectedChange={setSelected}>
+            <TableCell>
+              <Checkbox
+                label="Valitse rivi"
+                checked={selected}
+                onChange={(event) => setSelected(event.currentTarget.checked)}
+              />
+            </TableCell>
+            <TableCell tabIndex={-1}>Solu</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('cell', { name: 'Solu' }));
+    await expectSelected(canvas.getByRole('checkbox'), true);
   },
 };
