@@ -89,17 +89,23 @@ Clone this repository next to your project folder:
 
 ```
 my-projects/
-├── tampere-design-system/
+├── Tampere-design-system/
 └── your-project/
 ```
 
-Build Tampere Design System as instructed above, then install it inside your project:
+Build Tampere Design System as instructed above. Add this line to the `.npmrc` file in your project's root folder:
 
-```bash
-npm install --install-links ../Tampere-design-system
+```ini
+install-links=true
 ```
 
-`--install-links` copies the package into your project and installs its peer dependencies. Without it, npm 10 only links the folder. To pick up a new build, run `npm uninstall @tampere/treds` and install again.
+Then install the package inside your project:
+
+```bash
+npm install ../Tampere-design-system
+```
+
+`install-links` makes npm copy the package into your project and install its peer dependencies. Without it, npm 10 and later only link the folder. Keep the setting in `.npmrc`: a flag on the command line is forgotten on the next `npm install`. To pick up a new build, run `npm uninstall @tampere/treds` and install again.
 
 ### Usage
 
