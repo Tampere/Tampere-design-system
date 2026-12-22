@@ -326,3 +326,19 @@ export const FalsyRightSectionReservesNoPadding: Story = {
     await expect(getComputedStyle(falsy).paddingRight).toBe(getComputedStyle(plain).paddingRight);
   },
 };
+
+export const SearchIconIsHiddenFromScreenReaders: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Hae palveluista', showSearchIcon: true },
+  render: (args) => <TextField {...args} />,
+  play: async ({ canvasElement }) => {
+    const icons = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(icons).toHaveLength(1);
+    for (const icon of icons) {
+      await expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+    await expect(
+      within(canvasElement).getByRole('textbox', { name: 'Hae palveluista' })
+    ).toBeInTheDocument();
+  },
+};

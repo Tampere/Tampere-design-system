@@ -393,3 +393,26 @@ export const WarnsWhenRenderLinkIsGivenWithAnIcon: StoryObj<typeof NavigationLin
     );
   },
 };
+
+export const IconsAreHiddenFromScreenReaders: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { children: 'Ostoskori', startIcon: <CartIcon />, endIcon: <SearchIcon /> },
+  play: async ({ canvasElement }) => {
+    const icons = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(icons).toHaveLength(2);
+    for (const icon of icons) {
+      await expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+    await expect(
+      within(canvasElement).getByRole('link', { name: 'Ostoskori' })
+    ).toBeInTheDocument();
+  },
+};
+
+export const IconThatNamesTheLinkStaysExposed: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { children: undefined, startIcon: <SearchIcon role="img" aria-label="Haku" /> },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('link', { name: 'Haku' })).toBeInTheDocument();
+  },
+};

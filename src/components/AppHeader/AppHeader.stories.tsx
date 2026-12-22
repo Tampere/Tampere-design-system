@@ -2537,6 +2537,7 @@ export const IconfulMenuActionHasIconBoxInOnClickBranch: StoryObj<typeof AppHead
     const wrapper = action.querySelector(`.${navigationLinkIconWrapper}`);
     await expect(wrapper).not.toBeNull();
     await expect(wrapper?.querySelector('svg')).not.toBeNull();
+    await expect(wrapper).toHaveAttribute('aria-hidden', 'true');
   },
 };
 

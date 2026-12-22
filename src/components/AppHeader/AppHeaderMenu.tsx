@@ -388,7 +388,9 @@ export function AppHeaderMenu({
                         }}
                       >
                         {action.icon ? (
-                          <span className={navigationLinkIconWrapper}>{action.icon}</span>
+                          <span className={navigationLinkIconWrapper} aria-hidden="true">
+                            {action.icon}
+                          </span>
                         ) : null}
                         {action.label}
                       </UnstyledButton>

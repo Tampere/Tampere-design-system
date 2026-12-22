@@ -290,3 +290,41 @@ export const DisabledDoesNotShowHoverBackground: Story = {
     await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
   },
 };
+
+export const IconIsHiddenWhenTheButtonIsLabelled: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <Flex gap="md">
+      <IconButton component="a" href="#haku" size="md" aria-label="Haku">
+        <SearchIcon />
+      </IconButton>
+      <span id="search-link-label">Hae sivustolta</span>
+      <IconButton component="a" href="#haku" size="md" aria-labelledby="search-link-label">
+        <SearchIcon />
+      </IconButton>
+    </Flex>
+  ),
+  play: async ({ canvasElement }) => {
+    const icons = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(icons).toHaveLength(2);
+    for (const icon of icons) {
+      await expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('link', { name: 'Haku' })).toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: 'Hae sivustolta' })).toBeInTheDocument();
+  },
+};
+
+export const ContentThatNamesTheButtonStaysExposed: Story = {
+  tags: ['!dev', '!autodocs'],
+  // Without aria-label or aria-labelledby the name can only come from the children.
+  render: () => (
+    <IconButton size="md">
+      <SearchIcon role="img" aria-label="Haku" />
+    </IconButton>
+  ),
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button', { name: 'Haku' })).toBeInTheDocument();
+  },
+};

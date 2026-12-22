@@ -45,7 +45,9 @@ export const LabeledIconButton = forwardRef<HTMLButtonElement, LabeledIconButton
         disabled={disabled}
         className={cx(root, variants[variant], className)}
       >
-        <span className={iconWrapper}>{icon}</span>
+        <span className={iconWrapper} aria-hidden="true">
+          {icon}
+        </span>
         <span className={labelStyle}>{label}</span>
       </UnstyledButton>
     );

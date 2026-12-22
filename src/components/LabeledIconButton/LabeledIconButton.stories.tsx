@@ -145,6 +145,7 @@ export const FocusVisibleHasBackgroundAndOutline: Story = {
     button.focus();
     const style = getComputedStyle(button);
     await expect(style.outlineStyle).toBe('solid');
+    await expect(style.outlineColor).toBe('rgb(30, 30, 34)');
     // Figma Background/Hover|Focus|Active = #f7f7f9 = colors.neutral['50']
     // (iconButton.states.overlay, default variant) — exact match.
     await expect(style.backgroundColor).toBe('rgb(247, 247, 249)');
@@ -187,6 +188,8 @@ export const InvertedVariantFocusVisibleHasBackground: Story = {
     button.focus();
     const style = getComputedStyle(button);
     await expect(style.outlineStyle).toBe('solid');
+    // The dark ring has only 1.71:1 contrast on the dark surfaces this variant is for (#201).
+    await expect(style.outlineColor).toBe('rgb(255, 255, 255)');
     // iconButtonBackground.inverted = hover.overlayContrast = rgba(255, 255,
     // 255, 0.1) — `background-color` reports the declared (uncomposited)
     // rgba value, not a value composited against the backdrop, so this is
@@ -255,6 +258,8 @@ export const RenderRootReplacesRootElement: Story = {
     const link = canvas.getByRole('link', { name: 'Label' });
     await expect(link).toHaveAttribute('href', '/target');
     await expect(canvas.queryByRole('button')).toBeNull();
+    // Screen readers browse into a link, so an exposed icon is read as an unnamed image (#267).
+    await expect(link.querySelector('svg')?.closest('[aria-hidden="true"]')).not.toBeNull();
   },
 };
 

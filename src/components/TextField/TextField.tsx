@@ -177,7 +177,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
         inputContainer={(children) => (
           <InputContainer endInstance={endInstance}>{children}</InputContainer>
         )}
-        {...(showSearchIcon && { leftSection: <SearchIcon /> })}
+        {...(showSearchIcon && { leftSection: <SearchIcon aria-hidden /> })}
         {...(hasClearButton && {
           rightSection: (
             <IconButton

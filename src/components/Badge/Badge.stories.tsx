@@ -392,3 +392,21 @@ export const StatusLabelCanBeACustomString: Story = {
     await expect(text).not.toContain('Varoitus');
   },
 };
+
+export const CustomIconIsHiddenFromScreenReaders: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <Badge icon={<StarFilledIcon />}>Suosikki</Badge>
+      <Badge inverted icon={<AiIcon />}>
+        Käyttää tekoälyä
+      </Badge>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const icons = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(icons).toHaveLength(2);
+    for (const icon of icons) {
+      await expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+  },
+};

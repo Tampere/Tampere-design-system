@@ -60,7 +60,11 @@ export function Chip(props: ChipProps) {
     const { onRemove, removeLabel, icon, children, disabled, className, ...rest } = props;
     return (
       <span className={cx(tagRoot, className)} data-disabled={disabled || undefined} {...rest}>
-        {icon && <span className={chipIcon}>{icon}</span>}
+        {icon && (
+          <span className={chipIcon} aria-hidden="true">
+            {icon}
+          </span>
+        )}
         {children}
         <IconButton size="sm" onClick={onRemove} disabled={disabled} aria-label={removeLabel}>
           <CloseIcon className={tagDismissIcon} />
@@ -90,12 +94,17 @@ export function Chip(props: ChipProps) {
           input: filterInput,
           iconWrapper: chipIcon,
         }}
+        attributes={{ iconWrapper: { 'aria-hidden': true } }}
         icon={selectedIcon ?? <CheckmarkIcon />}
         {...rest}
       >
         {children}
       </MantineChip>
-      {hasLeadingIcon && <span className={cx(chipIcon, filterIconOverlay)}>{icon}</span>}
+      {hasLeadingIcon && (
+        <span className={cx(chipIcon, filterIconOverlay)} aria-hidden="true">
+          {icon}
+        </span>
+      )}
     </span>
   );
 }

@@ -700,3 +700,35 @@ export const LongTagLabelStaysOnOneLine: Story = {
     await expect(tag.scrollHeight).toBeLessThanOrEqual(tag.clientHeight);
   },
 };
+
+export const IconsAreHiddenFromScreenReaders: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16 }}>
+      <Chip checked={false} onChange={() => {}} icon={<FavouritesOutlinedIcon />}>
+        Suosikki
+      </Chip>
+      <Chip checked onChange={() => {}}>
+        Ratikat
+      </Chip>
+      <Chip checked onChange={() => {}} selectedIcon={<StarFilledIcon />}>
+        Bussit
+      </Chip>
+      <Chip onRemove={() => {}} removeLabel="Poista Hervanta" icon={<StarFilledIcon />}>
+        Hervanta
+      </Chip>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    // The removable chip has two: its own icon and the remove button's.
+    const icons = Array.from(canvasElement.querySelectorAll('svg'));
+    await expect(icons).toHaveLength(5);
+    for (const icon of icons) {
+      await expect(icon.closest('[aria-hidden="true"]')).not.toBeNull();
+    }
+    const canvas = within(canvasElement);
+    for (const name of ['Suosikki', 'Ratikat', 'Bussit']) {
+      await expect(canvas.getByRole('checkbox', { name })).toBeInTheDocument();
+    }
+    await expect(canvas.getByRole('button', { name: 'Poista Hervanta' })).toBeInTheDocument();
+  },
+};
