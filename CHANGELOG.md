@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Text fields no longer shift their text by a pixel or grow by 2px when focused.** The focus border looks the same ([#292](https://github.com/Tampere/Tampere-design-system/issues/292)).
 - **`AppHeader`'s logo link says where it goes.** Screen readers now read it as "Tampere, siirry palvelun etusivulle" instead of "Tampere". Update tests that find the link by its name ([#265](https://github.com/Tampere/Tampere-design-system/issues/265)).
 - **A click on a checkbox, button, link or other control inside a selectable `TableRow` no longer toggles the row's selection**, so a checkbox in the row can change it without toggling twice. Clicking elsewhere on the row still toggles it. Give every selectable row a checkbox or button that changes the selection itself, because a click on the row works only with a mouse. If your row's checkbox relied on the row's `onSelectedChange`, give it an `onChange` of its own ([#221](https://github.com/Tampere/Tampere-design-system/issues/221)).
+- **Visual: `CalendarIcon`, `HomeIcon`, `LoginIcon` and `ReadspeakerIcon` are now square like the other icons.** At their default size they rendered up to 3px too short or 1px too tall. `CalendarIcon` was also 2px too short in `DateField`, and `AppHeader`'s login icon is now drawn slightly larger. `EditIcon` and `LogoutIcon` are no longer cut off at the edges ([#256](https://github.com/Tampere/Tampere-design-system/issues/256)).
 
 ## [1.0.2] - 2026-12-22
 
