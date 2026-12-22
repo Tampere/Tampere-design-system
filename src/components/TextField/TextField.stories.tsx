@@ -27,7 +27,6 @@ const meta = {
     required: false,
     showSearchIcon: false,
     showClearButton: false,
-    clearButtonLabel: 'Clear',
   },
 } satisfies Meta<typeof TextField>;
 
@@ -116,7 +115,7 @@ export const WithDefaultValue: Story = {
     await expect(input).toHaveValue('1.6.2026');
     await userEvent.type(input, '7');
     await expect(input).toHaveValue('1.6.20267');
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä kenttä' }));
     await expect(input).toHaveValue('');
   },
 };
@@ -176,7 +175,7 @@ export const NumericDefaultValue: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText('Amount');
     await expect(input).toHaveValue('123');
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä kenttä' }));
     await expect(input).toHaveValue('');
   },
 };
@@ -189,7 +188,7 @@ export const NumericControlledValue: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByLabelText('Amount')).toHaveValue('123');
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä kenttä' })).toBeInTheDocument();
   },
 };
 
@@ -226,5 +225,87 @@ export const ForwardsRefToInput: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'read ref' }));
     // The ref must land on the <input>, not on a wrapper div.
     await expect(canvas.getByTestId('ref-tag')).toHaveTextContent('INPUT');
+  },
+};
+
+// #192: the clear button is named even when clearButtonLabel isn't passed.
+export const DefaultClearButtonLabel: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => <TextField inputLabel="Nimi" showClearButton defaultValue="Matti" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä kenttä' })).toBeInTheDocument();
+  },
+};
+
+// #191: clearing unmounts the focused clear button; focus must land on the input, not <body>.
+export const ClearReturnsFocus: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Clearable', showClearButton: true },
+  render: function Render(args) {
+    const [value, setValue] = useState('Initial text');
+    return (
+      <TextField
+        {...args}
+        value={value}
+        onChange={(event) => setValue(event.currentTarget.value)}
+        onClearButtonClick={() => setValue('')}
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Clearable' });
+
+    input.focus();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä kenttä' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveFocus();
+  },
+};
+
+// Consumer aria-describedby must survive alongside the helper text Mantine links itself.
+export const AriaDescribedByMergesWithHelperText: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <span id="external-hint">Ulkoinen ohje</span>
+      <TextField inputLabel="Ilman ohjetta" aria-describedby="external-hint" />
+      <TextField
+        inputLabel="Ohjeen kanssa"
+        helperText="Oma ohje"
+        aria-describedby="external-hint"
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(
+      canvas.getByRole('textbox', { name: 'Ilman ohjetta' })
+    ).toHaveAccessibleDescription('Ulkoinen ohje');
+    const withHelper = canvas.getByRole('textbox', { name: 'Ohjeen kanssa' });
+    await expect(withHelper).toHaveAccessibleDescription(/Ulkoinen ohje/);
+    await expect(withHelper).toHaveAccessibleDescription(/Oma ohje/);
+  },
+};
+
+// A consumer's descriptionProps.id renames the helper element; the link must follow it.
+export const CustomDescriptionId: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <TextField
+      inputLabel="Syntymäaika"
+      helperText="pp.kk.vvvv"
+      descriptionProps={{ id: 'dob-hint' }}
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole('textbox', { name: 'Syntymäaika' })).toHaveAccessibleDescription(
+      'pp.kk.vvvv'
+    );
   },
 };

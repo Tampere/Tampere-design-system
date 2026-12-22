@@ -512,3 +512,22 @@ export const SearchButtonPropsCannotOverrideAccessibleName: Story = {
     await expect(canvas.queryByRole('button', { name: 'Smuggled label' })).not.toBeInTheDocument();
   },
 };
+
+// #191: clearing unmounts the focused clear button; focus must land on the input, not <body>.
+export const ClearReturnsFocus: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Primary.args, inputLabel: 'Katuosoite' },
+  render: (args) => <SearchField {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('textbox', { name: 'Katuosoite' });
+
+    await userEvent.type(input, 'Pi');
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    await expect(input).toHaveValue('');
+    await expect(input).toHaveFocus();
+  },
+};
