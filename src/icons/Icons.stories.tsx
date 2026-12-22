@@ -192,7 +192,7 @@ const icons: {
 export const AllIcons: Story = {
   render: () => (
     <div style={{ padding: 16 }}>
-      <h2>Icon gallery</h2>
+      <h2>Kuvakkeet</h2>
       <div
         style={{
           display: 'grid',
@@ -223,7 +223,9 @@ export const AllIcons: Story = {
             >
               <Component {...(props || {})} />
             </div>
-            <div style={{ fontSize: 12, textAlign: 'center', wordBreak: 'break-word' }}>{name}</div>
+            <div lang="en" style={{ fontSize: 12, textAlign: 'center', wordBreak: 'break-word' }}>
+              {name}
+            </div>
           </div>
         ))}
       </div>

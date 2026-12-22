@@ -7,28 +7,30 @@ import { CheckboxIndeterminateIcon } from '../../icons/CheckboxIndeterminateIcon
 import { Fieldset } from '../Fieldset';
 import { Checkbox } from './Checkbox';
 
+const notificationChannels = ['Sähköposti', 'Tekstiviesti', 'Puhelin'];
+
 function SelectAllExample() {
   const [children, setChildren] = useState([true, false, false]);
   const allChecked = children.every(Boolean);
   const noneChecked = children.every((c) => !c);
 
   return (
-    <Flex direction="column" gap="xs">
+    <Fieldset legend="Ilmoitukset">
       <Checkbox
-        label="Select all"
+        label="Valitse kaikki"
         checked={allChecked}
         indeterminate={!allChecked && !noneChecked}
         onClick={() => setChildren(children.map(() => !allChecked))}
       />
       {children.map((checked, i) => (
         <Checkbox
-          key={i}
-          label={`Item ${i + 1}`}
+          key={notificationChannels[i]}
+          label={notificationChannels[i]}
           checked={checked}
           onClick={() => setChildren(children.map((c, idx) => (idx === i ? !c : c)))}
         />
       ))}
-    </Flex>
+    </Fieldset>
   );
 }
 
@@ -42,7 +44,7 @@ const meta = {
     indeterminate: { control: 'boolean' },
   },
   args: {
-    label: 'Label',
+    label: 'Valintaruutu',
     checked: false,
     disabled: false,
     error: false,
@@ -55,7 +57,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
-  args: { label: 'I agree to the terms' },
+  args: { label: 'Hyväksyn käyttöehdot' },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -74,7 +76,7 @@ export const Primary: Story = {
 };
 
 export const Checked: Story = {
-  args: { label: 'Checked option', checked: true },
+  args: { label: 'Valittu vaihtoehto', checked: true },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -107,7 +109,7 @@ export const Checked: Story = {
 };
 
 export const Disabled: Story = {
-  args: { label: 'Disabled option', disabled: true },
+  args: { label: 'Vaihtoehto pois käytöstä', disabled: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
@@ -118,7 +120,7 @@ export const Disabled: Story = {
 };
 
 export const Error: Story = {
-  args: { label: 'Error option', error: true },
+  args: { label: 'Virheellinen vaihtoehto', error: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -130,7 +132,7 @@ export const Error: Story = {
 };
 
 export const Indeterminate: Story = {
-  args: { label: 'Indeterminate option', indeterminate: true },
+  args: { label: 'Osittain valittu vaihtoehto', indeterminate: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -152,7 +154,7 @@ export const Indeterminate: Story = {
 
 export const IndeterminateTakesPrecedenceOverChecked: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Both set', indeterminate: true, checked: true },
+  args: { label: 'Molemmat asetettu', indeterminate: true, checked: true },
   render: (args) => (
     <>
       <Checkbox {...args} />
@@ -190,7 +192,7 @@ export const IndeterminateTakesPrecedenceOverChecked: Story = {
 
 export const IndeterminateDisabled: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Disabled indeterminate', indeterminate: true, disabled: true },
+  args: { label: 'Osittain valittu, pois käytöstä', indeterminate: true, disabled: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -211,7 +213,7 @@ export const IndeterminateDisabled: Story = {
 
 export const IndeterminateError: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Error indeterminate', indeterminate: true, error: true },
+  args: { label: 'Osittain valittu, virhe', indeterminate: true, error: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -230,7 +232,7 @@ export const IndeterminateError: Story = {
 // consent box, a checked box inside an errored fieldset, and a disabled box inside one.
 export const DisabledChecked: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Disabled checked', checked: true, disabled: true },
+  args: { label: 'Valittu, pois käytöstä', checked: true, disabled: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
@@ -244,7 +246,7 @@ export const DisabledChecked: Story = {
 
 export const ErrorChecked: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Error checked', checked: true, error: true },
+  args: { label: 'Valittu, virhe', checked: true, error: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
@@ -262,7 +264,7 @@ export const ErrorChecked: Story = {
 // error-red icon beside a greyed label would render the control half-disabled.
 export const ErrorDisabled: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Error disabled', error: true, disabled: true },
+  args: { label: 'Virhe, pois käytöstä', error: true, disabled: true },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -273,7 +275,7 @@ export const ErrorDisabled: Story = {
     // Figma disabled state = Neutral/300 (#c9c9ce), overriding the error red.
     await expect(getComputedStyle(path as Element).fill).toBe('rgb(201, 201, 206)');
     // ...and the icon agrees with the label, which greys out on `disabled` regardless.
-    await expect(getComputedStyle(canvas.getByText('Error disabled')).color).toBe(
+    await expect(getComputedStyle(canvas.getByText('Virhe, pois käytöstä')).color).toBe(
       'rgb(104, 104, 114)'
     );
   },
@@ -287,9 +289,9 @@ const fillOfInput = (input: HTMLElement) =>
 export const InDisabledFieldset: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
-    <Fieldset legend="Disabled group" disabled>
-      <Checkbox label="Plain" />
-      <Checkbox label="Pre-checked" defaultChecked />
+    <Fieldset legend="Ryhmä pois käytöstä" disabled>
+      <Checkbox label="Valitsematon" />
+      <Checkbox label="Valmiiksi valittu" defaultChecked />
     </Fieldset>
   ),
   play: async ({ canvasElement }) => {
@@ -297,7 +299,7 @@ export const InDisabledFieldset: Story = {
     for (const input of canvas.getAllByRole('checkbox')) {
       await expect(fillOfInput(input)).toBe('rgb(201, 201, 206)');
     }
-    for (const text of ['Plain', 'Pre-checked']) {
+    for (const text of ['Valitsematon', 'Valmiiksi valittu']) {
       await expect(getComputedStyle(canvas.getByText(text)).color).toBe('rgb(104, 104, 114)');
     }
   },
@@ -306,8 +308,8 @@ export const InDisabledFieldset: Story = {
 export const ErrorInDisabledFieldset: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
-    <Fieldset legend="Disabled group" disabled>
-      <Checkbox label="Errored" error />
+    <Fieldset legend="Ryhmä pois käytöstä" disabled>
+      <Checkbox label="Virheellinen" error />
     </Fieldset>
   ),
   play: async ({ canvasElement }) => {
@@ -331,12 +333,12 @@ export const SelectAllStateTransitions: Story = {
     const canvas = within(canvasElement);
     const [selectAll, item1, item2, item3] = canvas.getAllByRole('checkbox') as HTMLInputElement[];
 
-    // Starts with only Item 1 checked: partial selection.
+    // Starts with only the first item checked: partial selection.
     await expect(selectAll.indeterminate).toBe(true);
     await expect(selectAll.checked).toBe(false);
     await expect(selectAll.getAttribute('aria-checked')).toBe('mixed');
 
-    // Clicking "Select all" while indeterminate selects every item (not deselect).
+    // Clicking "Valitse kaikki" while indeterminate selects every item (not deselect).
     await userEvent.click(selectAll);
     await expect(selectAll.indeterminate).toBe(false);
     await expect(selectAll.checked).toBe(true);
@@ -345,7 +347,7 @@ export const SelectAllStateTransitions: Story = {
     await expect(item2.checked).toBe(true);
     await expect(item3.checked).toBe(true);
 
-    // Clicking "Select all" again while fully checked deselects every item.
+    // Clicking "Valitse kaikki" again while fully checked deselects every item.
     await userEvent.click(selectAll);
     await expect(selectAll.indeterminate).toBe(false);
     await expect(selectAll.checked).toBe(false);
@@ -381,7 +383,7 @@ export const RichLabel: Story = {
   args: {
     label: (
       <span>
-        Accept <strong>all</strong> cookies
+        Hyväksyn <strong>kaikki</strong> evästeet
       </span>
     ),
   },
@@ -433,7 +435,7 @@ export const ControlledWithoutOnChangeDoesNotWarn: Story = {
   // Rendered without spreading `args` so meta's `onChange: { action: 'changed' }` argType
   // (which auto-populates an `onChange` arg via the actions addon) can't mask the bug being
   // tested: a caller wiring only `onClick`, with no `onChange` at all, on a controlled Checkbox.
-  render: () => <Checkbox label="Controlled option" checked={true} onClick={() => {}} />,
+  render: () => <Checkbox label="Ohjattu vaihtoehto" checked={true} onClick={() => {}} />,
   beforeEach: captureConsoleErrors,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -463,7 +465,12 @@ const onChangeSpy = fn();
 export const ControlledForwardsCallerOnChange: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
-    <Checkbox label="Controlled option" checked={false} onClick={() => {}} onChange={onChangeSpy} />
+    <Checkbox
+      label="Ohjattu vaihtoehto"
+      checked={false}
+      onClick={() => {}}
+      onChange={onChangeSpy}
+    />
   ),
   beforeEach: () => {
     onChangeSpy.mockClear();
@@ -488,9 +495,9 @@ function NullableControlledExample() {
 
   return (
     <>
-      <Checkbox label="Nullable option" checked={value as boolean} onClick={() => {}} />
+      <Checkbox label="Tyhjennettävä vaihtoehto" checked={value as boolean} onClick={() => {}} />
       <button type="button" onClick={() => setValue(null)}>
-        Clear
+        Tyhjennä
       </button>
     </>
   );
@@ -511,7 +518,7 @@ export const ControlledCheckedClearedToNull: Story = {
 
     await expect(checkboxInput.checked).toBe(true);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä' }));
 
     // Cleared to a falsy value, so the control reads unchecked and stays controlled.
     await expect(checkboxInput.checked).toBe(false);
@@ -527,20 +534,20 @@ export const ControlledCheckedClearedToNull: Story = {
 // `checked: false` default would otherwise mask the bug by always providing a `checked` prop.
 export const UncontrolledDoesNotExceedRerenderLimit: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Uncontrolled option" />,
+  render: () => <Checkbox label="Ohjaamaton vaihtoehto" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     // Queried by accessible name, not bare role: the input carries no `aria-label`, so its whole
     // name comes from the `htmlFor`/`id` pairing. A bare `getByRole('checkbox')` matches a
     // nameless input just as happily, and addon-a11y runs with `test: 'todo'`.
     const checkboxInput = canvas.getByRole('checkbox', {
-      name: 'Uncontrolled option',
+      name: 'Ohjaamaton vaihtoehto',
     }) as HTMLInputElement;
     await expect(checkboxInput.checked).toBe(false);
     await userEvent.click(checkboxInput);
     await expect(checkboxInput.checked).toBe(true);
     // The same pairing is what makes the label clickable.
-    await userEvent.click(canvas.getByText('Uncontrolled option'));
+    await userEvent.click(canvas.getByText('Ohjaamaton vaihtoehto'));
     await expect(checkboxInput.checked).toBe(false);
   },
 };
@@ -549,7 +556,7 @@ export const UncontrolledDoesNotExceedRerenderLimit: Story = {
 // not silently dropped by the `checked`+`defaultChecked` conflict on the underlying native input.
 export const UncontrolledDefaultCheckedIsHonored: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Uncontrolled option" defaultChecked />,
+  render: () => <Checkbox label="Ohjaamaton vaihtoehto" defaultChecked />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
     await expect(checkboxInput.checked).toBe(true);
@@ -562,10 +569,10 @@ export const UncontrolledDefaultCheckedIsHonored: Story = {
 // RadioButton's label, instead of falling back to the browser's ambient inherited font.
 export const LabelUsesBodyTypography: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Body text label' },
+  args: { label: 'Leipätekstin kokoinen nimi' },
   render: (args) => <Checkbox {...args} />,
   play: async ({ canvasElement }) => {
-    const label = within(canvasElement).getByText('Body text label');
+    const label = within(canvasElement).getByText('Leipätekstin kokoinen nimi');
     const style = getComputedStyle(label);
     // 18px is `typography.p2` at lg and up; it is 16px at md and 14px below that. The browser-mode
     // runner has no pinned viewport, so this rides on Playwright's 1280 default — see issue #126.
@@ -589,7 +596,7 @@ const nativeVetoClick = (e: MouseEvent<HTMLInputElement>) => e.nativeEvent.preve
 
 export const VetoedClickDoesNotToggle: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Uncontrolled option" onClick={vetoClick} />,
+  render: () => <Checkbox label="Ohjaamaton vaihtoehto" onClick={vetoClick} />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
     await userEvent.click(checkboxInput);
@@ -602,7 +609,7 @@ export const VetoedClickDoesNotToggle: Story = {
 
 export const NativeVetoedClickDoesNotToggle: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Uncontrolled option" onClick={nativeVetoClick} />,
+  render: () => <Checkbox label="Ohjaamaton vaihtoehto" onClick={nativeVetoClick} />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
     await userEvent.click(checkboxInput);
@@ -615,7 +622,7 @@ export const NativeVetoedClickDoesNotToggle: Story = {
 
 export const VetoedClickPreservesIndeterminate: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Uncontrolled option" indeterminate onClick={vetoClick} />,
+  render: () => <Checkbox label="Ohjaamaton vaihtoehto" indeterminate onClick={vetoClick} />,
   play: async ({ canvasElement }) => {
     const checkboxInput = within(canvasElement).getByRole('checkbox') as HTMLInputElement;
     await userEvent.click(checkboxInput);
@@ -630,7 +637,7 @@ const vetoedOnChangeSpy = fn();
 export const VetoedClickDoesNotFireOnChange: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
-    <Checkbox label="Uncontrolled option" onClick={vetoClick} onChange={vetoedOnChangeSpy} />
+    <Checkbox label="Ohjaamaton vaihtoehto" onClick={vetoClick} onChange={vetoedOnChangeSpy} />
   ),
   beforeEach: () => {
     vetoedOnChangeSpy.mockClear();
@@ -657,8 +664,8 @@ const trustedUserEvent = async () => (await import('vitest/browser')).userEvent;
 function UncontrolledResetExample() {
   return (
     <form>
-      <Checkbox name="agree" label="Uncontrolled option" defaultChecked />
-      <button type="reset">Reset</button>
+      <Checkbox name="agree" label="Ohjaamaton vaihtoehto" defaultChecked />
+      <button type="reset">Palauta</button>
     </form>
   );
 }
@@ -680,7 +687,7 @@ export const FormResetRestoresDefaultChecked: Story = {
     await click.click(checkboxInput);
     await expect(checkboxInput.checked).toBe(false);
 
-    await click.click(canvas.getByRole('button', { name: 'Reset' }));
+    await click.click(canvas.getByRole('button', { name: 'Palauta' }));
     await waitFor(async () => {
       await expect(checkboxInput.checked).toBe(true);
       // ...and the internal state resynced, so the icon matches the reset input.
@@ -695,13 +702,13 @@ function LateFormExample() {
 
   return (
     <>
-      <Checkbox name="agree" label="Uncontrolled option" defaultChecked form="late-form" />
+      <Checkbox name="agree" label="Ohjaamaton vaihtoehto" defaultChecked form="late-form" />
       <button type="button" onClick={() => setFormRendered(true)}>
-        Add form
+        Lisää lomake
       </button>
       {formRendered && (
         <form id="late-form">
-          <button type="reset">Reset</button>
+          <button type="reset">Palauta</button>
         </form>
       )}
     </>
@@ -725,10 +732,10 @@ export const FormResetWorksWhenFormMountsLater: Story = {
     await click.click(checkboxInput);
     await expect(checkboxInput.checked).toBe(false);
 
-    await click.click(canvas.getByRole('button', { name: 'Add form' }));
+    await click.click(canvas.getByRole('button', { name: 'Lisää lomake' }));
     await expect(checkboxInput.form).not.toBeNull();
 
-    await click.click(canvas.getByRole('button', { name: 'Reset' }));
+    await click.click(canvas.getByRole('button', { name: 'Palauta' }));
     await waitFor(async () => {
       await expect(checkboxInput.checked).toBe(true);
       await expect(checkboxInput).toHaveAttribute('data-checked', 'true');
@@ -741,11 +748,11 @@ function ChangingDefaultCheckedExample() {
 
   return (
     <form>
-      <Checkbox name="agree" label="Uncontrolled option" defaultChecked={initiallyAgreed} />
+      <Checkbox name="agree" label="Ohjaamaton vaihtoehto" defaultChecked={initiallyAgreed} />
       <button type="button" onClick={() => setInitiallyAgreed(false)}>
-        Change default
+        Vaihda oletus
       </button>
-      <button type="reset">Reset</button>
+      <button type="reset">Palauta</button>
     </form>
   );
 }
@@ -763,12 +770,12 @@ export const FormResetUsesLatestDefaultChecked: Story = {
 
     await expect(checkboxInput.defaultChecked).toBe(true);
 
-    await click.click(canvas.getByRole('button', { name: 'Change default' }));
+    await click.click(canvas.getByRole('button', { name: 'Vaihda oletus' }));
     await expect(checkboxInput.defaultChecked).toBe(false);
     // The live value is untouched by a change of default; only a reset consults it.
     await expect(checkboxInput.checked).toBe(true);
 
-    await click.click(canvas.getByRole('button', { name: 'Reset' }));
+    await click.click(canvas.getByRole('button', { name: 'Palauta' }));
     await waitFor(async () => {
       await expect(checkboxInput.checked).toBe(false);
       await expect(checkboxInput).not.toHaveAttribute('data-checked');
@@ -783,11 +790,11 @@ function ControlledResetExample() {
     <form>
       <Checkbox
         name="agree"
-        label="Controlled option"
+        label="Ohjattu vaihtoehto"
         checked={checked}
         onClick={() => setChecked(!checked)}
       />
-      <button type="reset">Reset</button>
+      <button type="reset">Palauta</button>
     </form>
   );
 }
@@ -811,7 +818,7 @@ export const FormResetKeepsControlledValue: Story = {
     await expect(checkboxInput.checked).toBe(false);
     await expect(checkboxInput).not.toHaveAttribute('data-checked');
 
-    await click.click(canvas.getByRole('button', { name: 'Reset' }));
+    await click.click(canvas.getByRole('button', { name: 'Palauta' }));
     // The parent still says unchecked, so the reset must not desync the DOM from it — including
     // by restoring the `checked` content attribute React derived at mount.
     await waitFor(async () => {
@@ -825,7 +832,7 @@ export const FormResetKeepsControlledValue: Story = {
 
 export const ErrorSetsAriaInvalid: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Option" error />,
+  render: () => <Checkbox label="Vaihtoehto" error />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('checkbox')).toHaveAttribute(
       'aria-invalid',
@@ -836,7 +843,7 @@ export const ErrorSetsAriaInvalid: Story = {
 
 export const ErrorDisabledNotInvalid: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Option" error disabled />,
+  render: () => <Checkbox label="Vaihtoehto" error disabled />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('checkbox')).not.toHaveAttribute('aria-invalid');
   },
@@ -844,7 +851,7 @@ export const ErrorDisabledNotInvalid: Story = {
 
 export const CallerAriaInvalidWins: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Option" error aria-invalid={false} />,
+  render: () => <Checkbox label="Vaihtoehto" error aria-invalid={false} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('checkbox')).toHaveAttribute(
       'aria-invalid',
@@ -863,13 +870,13 @@ export const WrappingLabelDoesNotOverlap: Story = {
   render: () => (
     <Flex direction="column" gap={16} w={200}>
       <Checkbox label={longLabel} />
-      <Checkbox label="Second" />
+      <Checkbox label="Toinen" />
     </Flex>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const label = canvas.getByText(longLabel);
-    const secondInput = canvas.getByRole('checkbox', { name: 'Second' });
+    const secondInput = canvas.getByRole('checkbox', { name: 'Toinen' });
     await expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       secondInput.getBoundingClientRect().top
     );
@@ -898,9 +905,9 @@ export const WrappingLabelAlignsToFirstLine: Story = {
 
 export const SingleLineHeightUnchanged: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <Checkbox label="Option" />,
+  render: () => <Checkbox label="Vaihtoehto" />,
   play: async ({ canvasElement }) => {
-    const label = within(canvasElement).getByText('Option');
+    const label = within(canvasElement).getByText('Vaihtoehto');
     // The row, not the label: the label's own box is one line tall and is offset by a margin so
     // that line centres on the 24px input.
     await expect(label.parentElement!.getBoundingClientRect().height).toBe(24);

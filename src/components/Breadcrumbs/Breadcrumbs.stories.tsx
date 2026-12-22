@@ -36,19 +36,19 @@ function Link({ className, children }: { className?: string; children: React.Rea
 }
 
 const items: Breadcrumb[] = [
-  { label: 'Home', linkComponent: (props) => <Link {...props} /> },
-  { label: 'Library (default)', href: '/' },
+  { label: 'Etusivu', linkComponent: (props) => <Link {...props} /> },
+  { label: 'Asuminen ja ympäristö', href: '/' },
   {
-    label: 'Data (default)',
+    label: 'Rakentaminen',
     href: '/',
     linkComponent: (props) => <Link {...props} />,
   },
   {
-    label: 'Previous',
+    label: 'Rakennusluvat',
     href: '/',
     linkComponent: (props) => <Link {...props} />,
   },
-  { label: 'current', href: '/' },
+  { label: 'Luvan hakeminen', href: '/' },
 ];
 
 export const Default: Story = {
@@ -63,7 +63,7 @@ export const Default: Story = {
     await expect(nav).toHaveAttribute('aria-label', 'Murupolku');
 
     // 2. Current page is marked and isn't a link or a tab stop.
-    const currentPage = within(nav).getByText('current');
+    const currentPage = within(nav).getByText('Luvan hakeminen');
     await expect(currentPage).toHaveAttribute('aria-current', 'page');
     await expect(currentPage).not.toHaveAttribute('href');
     await expect(currentPage).not.toHaveAttribute('tabindex');
@@ -86,7 +86,6 @@ export const Mobile: Story = {
   args: {
     items,
     isMobile: true,
-    ariaLabel: 'Breadcrumb',
   },
 };
 

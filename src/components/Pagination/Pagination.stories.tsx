@@ -47,7 +47,7 @@ export const Primary: Story = {
           updateArgs({ activePageIndex: idx });
         }}
         getAriaLabelForButton={(pageIndex) =>
-          `Page ${String(pageIndex + 1)} of ${String(args.pageCount)}`
+          `Sivu ${String(pageIndex + 1)}/${String(args.pageCount)}`
         }
         pageCount={args.pageCount}
         maxVisiblePages={args.maxVisiblePages}
@@ -66,14 +66,14 @@ export const ChevronsPointCorrectDirections: Story = {
     pageCount: 5,
     activePageIndex: 2,
     onPageChange: () => {},
-    leftButtonLabel: 'Previous',
-    rightButtonLabel: 'Next',
+    leftButtonLabel: 'Edellinen',
+    rightButtonLabel: 'Seuraava',
   },
   render: (args) => <Pagination {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const leftPath = canvas.getByLabelText('Previous').querySelector('path') as SVGPathElement;
-    const rightPath = canvas.getByLabelText('Next').querySelector('path') as SVGPathElement;
+    const leftPath = canvas.getByLabelText('Edellinen').querySelector('path') as SVGPathElement;
+    const rightPath = canvas.getByLabelText('Seuraava').querySelector('path') as SVGPathElement;
 
     // ChevronLeftIcon's path starts near the SVG's right edge (x≈15) curving
     // to a point at the left (x≈7); ChevronRightIcon is the mirror image.

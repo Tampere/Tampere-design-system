@@ -20,7 +20,7 @@ const meta = {
     clearButtonLabel: { control: 'text', description: 'aria-label for clear button' },
   },
   args: {
-    inputLabel: 'Text input',
+    inputLabel: 'Katuosoite',
     placeholder: '',
     helperText: '',
     error: '',
@@ -35,43 +35,47 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
-  args: { inputLabel: 'Text input', placeholder: '' },
+  args: { inputLabel: 'Katuosoite', placeholder: '' },
   render: (args) => <TextField {...args} />,
 };
 
 export const WithPlaceholder: Story = {
-  args: { inputLabel: 'Search', placeholder: 'Search…' },
+  args: { inputLabel: 'Haku', placeholder: 'Hae palveluista…' },
   render: (args) => <TextField {...args} />,
 };
 
 export const Required: Story = {
-  args: { inputLabel: 'Name', required: true, placeholder: 'Enter your name' },
+  args: { inputLabel: 'Nimi', required: true, placeholder: 'Kirjoita nimesi' },
   render: (args) => <TextField {...args} />,
 };
 
 export const Disabled: Story = {
-  args: { inputLabel: 'Disabled', disabled: true, placeholder: 'Cannot type' },
+  args: { inputLabel: 'Pois käytöstä', disabled: true, placeholder: 'Ei muokattavissa' },
   render: (args) => <TextField {...args} />,
 };
 
 export const WithError: Story = {
-  args: { inputLabel: 'Email', error: 'Invalid email', placeholder: 'you@example.com' },
+  args: {
+    inputLabel: 'Sähköposti',
+    error: 'Virheellinen sähköpostiosoite',
+    placeholder: 'etunimi.sukunimi@esimerkki.fi',
+  },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByPlaceholderText('you@example.com');
+    const input = canvas.getByPlaceholderText('etunimi.sukunimi@esimerkki.fi');
     // Figma Common/Error = Red/300 (#ae1e20), reached via the shared theme.states.error token.
     await expect(getComputedStyle(input).borderColor).toBe('rgb(174, 30, 32)');
   },
 };
 
 export const WithHelperText: Story = {
-  args: { inputLabel: 'Password', helperText: 'At least 8 characters', placeholder: '••••••••' },
+  args: { inputLabel: 'Salasana', helperText: 'Vähintään 8 merkkiä', placeholder: '••••••••' },
   render: (args) => <TextField {...args} />,
 };
 
 export const WithSearchIcon: Story = {
-  args: { inputLabel: 'Search', placeholder: 'Search…', showSearchIcon: true },
+  args: { inputLabel: 'Haku', placeholder: 'Hae palveluista…', showSearchIcon: true },
   render: (args) => <TextField {...args} />,
 };
 
@@ -81,7 +85,7 @@ export const WithClearButton: Story = {
     const value = args.value ?? '';
     return (
       <TextField
-        inputLabel="Clearable"
+        inputLabel="Tyhjennettävä"
         showClearButton
         value={value}
         onChange={(e) => updateArgs({ value: e.currentTarget.value })}
@@ -94,13 +98,13 @@ export const WithClearButton: Story = {
 export const Controlled: Story = {
   render: () => {
     const [args, updateArgs] = useArgs();
-    const value = args.value ?? 'Controlled value';
+    const value = args.value ?? 'Ohjattu arvo';
     return (
       <TextField
-        inputLabel="Controlled"
+        inputLabel="Ohjattu"
         value={value}
         onChange={(e) => updateArgs({ value: e.currentTarget.value })}
-        placeholder="Type here"
+        placeholder="Kirjoita tähän"
       />
     );
   },
@@ -108,11 +112,11 @@ export const Controlled: Story = {
 
 // an uncontrolled defaultValue must show, stay editable, and clear.
 export const WithDefaultValue: Story = {
-  args: { inputLabel: 'Start date', defaultValue: '1.6.2026', showClearButton: true },
+  args: { inputLabel: 'Alkamispäivä', defaultValue: '1.6.2026', showClearButton: true },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText('Start date');
+    const input = canvas.getByLabelText('Alkamispäivä');
     await expect(input).toHaveValue('1.6.2026');
     await userEvent.type(input, '7');
     await expect(input).toHaveValue('1.6.20267');
@@ -124,26 +128,26 @@ export const WithDefaultValue: Story = {
 // Mantine's label/description must render when inputLabel/helperText aren't set.
 export const MantineLabelFallback: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: undefined, helperText: undefined, label: 'Name', description: 'Full name' },
+  args: { inputLabel: undefined, helperText: undefined, label: 'Nimi', description: 'Koko nimi' },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText('Name');
-    await expect(input).toHaveAccessibleName('Name');
-    await expect(input).toHaveAccessibleDescription('Full name');
+    const input = canvas.getByLabelText('Nimi');
+    await expect(input).toHaveAccessibleName('Nimi');
+    await expect(input).toHaveAccessibleDescription('Koko nimi');
   },
 };
 
 // An empty inputLabel/helperText counts as unset, so Mantine's label/description still apply.
 export const EmptyPropsUseMantineFallback: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: '', helperText: '', label: 'Name', description: 'Full name' },
+  args: { inputLabel: '', helperText: '', label: 'Nimi', description: 'Koko nimi' },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText('Name');
-    await expect(input).toHaveAccessibleName('Name');
-    await expect(input).toHaveAccessibleDescription('Full name');
+    const input = canvas.getByLabelText('Nimi');
+    await expect(input).toHaveAccessibleName('Nimi');
+    await expect(input).toHaveAccessibleDescription('Koko nimi');
   },
 };
 
@@ -151,30 +155,30 @@ export const EmptyPropsUseMantineFallback: Story = {
 export const PropsWinOverMantineFallback: Story = {
   tags: ['!dev', '!autodocs'],
   args: {
-    inputLabel: 'Primary',
-    helperText: 'Primary help',
-    label: 'Fallback',
-    description: 'Fallback help',
+    inputLabel: 'Ensisijainen',
+    helperText: 'Ensisijainen ohje',
+    label: 'Varanimi',
+    description: 'Varaohje',
   },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText('Primary');
-    await expect(input).toHaveAccessibleName('Primary');
-    await expect(input).not.toHaveAccessibleName('Fallback');
-    await expect(input).toHaveAccessibleDescription('Primary help');
-    await expect(input).not.toHaveAccessibleDescription('Fallback help');
+    const input = canvas.getByLabelText('Ensisijainen');
+    await expect(input).toHaveAccessibleName('Ensisijainen');
+    await expect(input).not.toHaveAccessibleName('Varanimi');
+    await expect(input).toHaveAccessibleDescription('Ensisijainen ohje');
+    await expect(input).not.toHaveAccessibleDescription('Varaohje');
   },
 };
 
 // A numeric defaultValue must count as non-empty, so the clear button shows and clears it (#200).
 export const NumericDefaultValue: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'Amount', defaultValue: 123, showClearButton: true },
+  args: { inputLabel: 'Määrä', defaultValue: 123, showClearButton: true },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByLabelText('Amount');
+    const input = canvas.getByLabelText('Määrä');
     await expect(input).toHaveValue('123');
     await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä kenttä' }));
     await expect(input).toHaveValue('');
@@ -184,22 +188,22 @@ export const NumericDefaultValue: Story = {
 // A numeric controlled value must count as non-empty, so the clear button shows (#200).
 export const NumericControlledValue: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'Amount', value: 123, showClearButton: true },
+  args: { inputLabel: 'Määrä', value: 123, showClearButton: true },
   render: (args) => <TextField {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText('Amount')).toHaveValue('123');
+    await expect(canvas.getByLabelText('Määrä')).toHaveValue('123');
     await expect(canvas.getByRole('button', { name: 'Tyhjennä kenttä' })).toBeInTheDocument();
   },
 };
 
 export const SizeSmall: Story = {
-  args: { inputLabel: 'Small', size: 'sm', placeholder: 'Small input' },
+  args: { inputLabel: 'Pieni', size: 'sm', placeholder: 'Pieni kenttä' },
   render: (args) => <TextField {...args} />,
 };
 
 export const SizeLarge: Story = {
-  args: { inputLabel: 'Large', size: 'lg', placeholder: 'Large input' },
+  args: { inputLabel: 'Suuri', size: 'lg', placeholder: 'Suuri kenttä' },
   render: (args) => <TextField {...args} />,
 };
 
@@ -213,9 +217,9 @@ export const ForwardsRefToInput: Story = {
     const [tag, setTag] = useState('none');
     return (
       <>
-        <TextField {...args} ref={ref} inputLabel="Ref test" />
+        <TextField {...args} ref={ref} inputLabel="Ref-testi" />
         <button type="button" onClick={() => setTag(ref.current?.tagName ?? 'null')}>
-          read ref
+          lue ref
         </button>
         <span data-testid="ref-tag">{tag}</span>
       </>
@@ -223,7 +227,7 @@ export const ForwardsRefToInput: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole('button', { name: 'read ref' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lue ref' }));
     // The ref must land on the <input>, not on a wrapper div.
     await expect(canvas.getByTestId('ref-tag')).toHaveTextContent('INPUT');
   },
@@ -242,9 +246,9 @@ export const DefaultClearButtonLabel: Story = {
 // #191: clearing unmounts the focused clear button; focus must land on the input, not <body>.
 export const ClearReturnsFocus: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'Clearable', showClearButton: true },
+  args: { inputLabel: 'Tyhjennettävä', showClearButton: true },
   render: function Render(args) {
-    const [value, setValue] = useState('Initial text');
+    const [value, setValue] = useState('Alkuteksti');
     return (
       <TextField
         {...args}
@@ -256,7 +260,7 @@ export const ClearReturnsFocus: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('textbox', { name: 'Clearable' });
+    const input = canvas.getByRole('textbox', { name: 'Tyhjennettävä' });
 
     input.focus();
     await userEvent.tab();
@@ -316,14 +320,14 @@ export const FalsyRightSectionReservesNoPadding: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
     <>
-      <TextField inputLabel="Plain" />
-      <TextField inputLabel="Falsy section" rightSection={false} />
+      <TextField inputLabel="Tavallinen" />
+      <TextField inputLabel="Tyhjä oikea reuna" rightSection={false} />
     </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const plain = canvas.getByRole('textbox', { name: 'Plain' });
-    const falsy = canvas.getByRole('textbox', { name: 'Falsy section' });
+    const plain = canvas.getByRole('textbox', { name: 'Tavallinen' });
+    const falsy = canvas.getByRole('textbox', { name: 'Tyhjä oikea reuna' });
     await expect(getComputedStyle(falsy).paddingRight).toBe(getComputedStyle(plain).paddingRight);
   },
 };
@@ -335,11 +339,11 @@ export const WidthStaysWhenClearButtonAppears: Story = {
   render: () => (
     <>
       <div style={{ display: 'flex' }}>
-        <TextField inputLabel="Clearable" showClearButton />
+        <TextField inputLabel="Tyhjennettävä" showClearButton />
       </div>
       <div style={{ display: 'flex' }}>
         <TextField
-          inputLabel="With own icons"
+          inputLabel="Omat kuvakkeet"
           showClearButton
           rightSection={[
             <CalendarIcon key="calendar" aria-hidden />,
@@ -353,7 +357,7 @@ export const WidthStaysWhenClearButtonAppears: Story = {
     const canvas = within(canvasElement);
     await document.fonts.ready;
 
-    for (const name of ['Clearable', 'With own icons']) {
+    for (const name of ['Tyhjennettävä', 'Omat kuvakkeet']) {
       const input = canvas.getByRole('textbox', { name });
       const emptyWidth = input.getBoundingClientRect().width;
       await userEvent.type(input, 'a');

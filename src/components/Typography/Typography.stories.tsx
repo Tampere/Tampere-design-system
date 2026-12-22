@@ -14,7 +14,7 @@ const meta = {
   },
   args: {
     variant: 'p1',
-    children: 'Example text',
+    children: 'Esimerkkiteksti',
   },
 } satisfies Meta<typeof Typography>;
 
@@ -22,39 +22,39 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const H1: Story = {
-  args: { variant: 'h1', children: 'Heading 1 — Example' },
+  args: { variant: 'h1', children: 'Otsikko 1 – esimerkki' },
 };
 
 export const H2: Story = {
-  args: { variant: 'h2', children: 'Heading 2 — Example' },
+  args: { variant: 'h2', children: 'Otsikko 2 – esimerkki' },
 };
 
 export const H3: Story = {
-  args: { variant: 'h3', children: 'Heading 3 — Example' },
+  args: { variant: 'h3', children: 'Otsikko 3 – esimerkki' },
 };
 
 export const H4: Story = {
-  args: { variant: 'h4', children: 'Heading 4 — Example' },
+  args: { variant: 'h4', children: 'Otsikko 4 – esimerkki' },
 };
 
 export const H5: Story = {
-  args: { variant: 'h5', children: 'Heading 5 — Example' },
+  args: { variant: 'h5', children: 'Otsikko 5 – esimerkki' },
 };
 
 export const Subheader: Story = {
-  args: { variant: 'subheader', children: 'Subheader text example' },
+  args: { variant: 'subheader', children: 'Alaotsikon esimerkkiteksti' },
 };
 
 export const P1: Story = {
-  args: { variant: 'p1', children: 'Paragraph 1 — body text example' },
+  args: { variant: 'p1', children: 'Kappale 1 – leipätekstin esimerkki' },
 };
 
 export const P2: Story = {
-  args: { variant: 'p2', children: 'Paragraph 2 — secondary text example' },
+  args: { variant: 'p2', children: 'Kappale 2 – toissijaisen tekstin esimerkki' },
 };
 
 export const Caption: Story = {
-  args: { variant: 'caption', children: 'Caption text example' },
+  args: { variant: 'caption', children: 'Kuvatekstin esimerkki' },
 };
 
 // #184: long Finnish compounds are wider than a phone's content column.

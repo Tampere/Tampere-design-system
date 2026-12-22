@@ -22,7 +22,7 @@ const meta = {
     children: { control: 'text' },
   },
   args: {
-    children: 'Table content',
+    children: 'Taulukon sisältö',
   },
   component: Table,
 } satisfies Meta<typeof Table>;

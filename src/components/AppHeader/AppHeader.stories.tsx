@@ -533,16 +533,17 @@ export const PopoverWidthIsAnchoredWideAndFullBleedNarrow: StoryObj<typeof AppHe
 
 export const PopoverNarrowWidthMatchesHeaderBounds: StoryObj<typeof AppHeader> = {
   // The narrow full-bleed dropdown must match AppHeader's own left/right
-  // bounds, not the raw viewport — AppHeader isn't always edge-to-edge (the
-  // Storybook preview itself wraps every story in a margin), and a real
-  // consumer may wrap it in a padded or max-width shell too.
+  // bounds, not the raw viewport: a consumer may wrap it in a padded or
+  // max-width shell, as here.
   render: () => (
-    <AppHeader
-      navigation={navigation}
-      navAriaLabel="Päänavigaatio"
-      languages={languages}
-      currentLanguage="fi"
-    />
+    <div style={{ paddingInline: '1rem' }}>
+      <AppHeader
+        navigation={navigation}
+        navAriaLabel="Päänavigaatio"
+        languages={languages}
+        currentLanguage="fi"
+      />
+    </div>
   ),
   play: async ({ canvasElement }) => {
     const { page } = await import('@vitest/browser/context');
@@ -550,6 +551,8 @@ export const PopoverNarrowWidthMatchesHeaderBounds: StoryObj<typeof AppHeader> =
 
     await page.viewport(400, 700);
     const header = canvas.getByRole('banner');
+    // Otherwise the header and the viewport share bounds and the test proves nothing.
+    await expect(header.getBoundingClientRect().left).toBeGreaterThan(0);
     const dropdown = await openMenuAndGetDropdown(canvas.getByRole('button', { name: 'Valikko' }));
 
     // width="target" measures menuAnchor via floating-ui's `size` middleware,
@@ -2147,7 +2150,7 @@ export const ClickingEmptySpaceOutsideTheMenuReturnsFocusToTheTrigger: StoryObj<
 // #263: the search field has to shrink instead of sliding under the menu button.
 export const MultiRowControlsDoNotOverlapAt320: StoryObj<typeof AppHeader> = {
   render: () => (
-    // Cancels the preview's own margin, so the header spans the viewport as in real use.
+    // Cancels Storybook's own padding, so the header spans the viewport as in real use.
     <div style={{ position: 'absolute', insetInline: 0, top: 0 }}>
       <AppHeader
         layout="multi-row"

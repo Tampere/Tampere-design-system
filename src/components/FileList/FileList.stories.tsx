@@ -333,17 +333,17 @@ const SelectionHarness = ({ onChange, onReject, ...options }: UseFileSelectionOp
   return (
     <div>
       <button type="button" onClick={() => addFiles([makeFile('added.pdf', 'application/pdf')])}>
-        add ok
+        lisää kelvollinen
       </button>
       {/* Distinct fixture so a replace test isn't accidentally a duplicate-skip test. */}
       <button type="button" onClick={() => addFiles([makeFile('added-2.pdf', 'application/pdf')])}>
-        add ok 2
+        lisää toinen kelvollinen
       </button>
       <button
         type="button"
         onClick={() => addFiles([makeFile('bad.exe', 'application/x-msdownload')])}
       >
-        add bad
+        lisää virheellinen
       </button>
       <span data-testid="count">{files.length}</span>
       <span data-testid="message">{rejectionMessage ?? ''}</span>
@@ -359,12 +359,12 @@ export const HookUncontrolled: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByTestId('count')).toHaveTextContent('0');
 
-    await userEvent.click(canvas.getByRole('button', { name: 'add ok' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää kelvollinen' }));
     await expect(canvas.getByTestId('count')).toHaveTextContent('1');
     await expect(canvas.getByText('added.pdf')).toBeInTheDocument();
 
     // A later rejection leaves a stale message...
-    await userEvent.click(canvas.getByRole('button', { name: 'add bad' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää virheellinen' }));
     await expect(canvas.getByTestId('message')).toHaveTextContent('Tiedostomuotoa ei tueta');
 
     // ...that removing an existing file must clear too, not only a later pick.
@@ -380,12 +380,12 @@ export const HookRejectionSurfacesMessage: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'add bad' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää virheellinen' }));
     await expect(canvas.getByTestId('message')).toHaveTextContent('Tiedostomuotoa ei tueta');
     await expect(canvas.getByTestId('count')).toHaveTextContent('0');
 
     // A later successful pick clears the message.
-    await userEvent.click(canvas.getByRole('button', { name: 'add ok' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää kelvollinen' }));
     await expect(canvas.getByTestId('message')).toHaveTextContent('');
   },
 };
@@ -396,7 +396,7 @@ export const HookControlledDefersToOwner: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'add ok' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää kelvollinen' }));
 
     // Controlled: the hook reports the new selection to the owner but renders
     // only what the owner passed back in. It cannot show a selection the owner
@@ -415,11 +415,11 @@ export const HookSingleFileReplaces: Story = {
     // Not multiple: a second pick REPLACES rather than appends. The second
     // pick uses a distinct fixture (`added-2.pdf`) — reusing the same file
     // would be silently skipped as a duplicate and pass for the wrong reason.
-    await userEvent.click(canvas.getByRole('button', { name: 'add ok' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää kelvollinen' }));
     await expect(canvas.getByTestId('count')).toHaveTextContent('1');
     await expect(canvas.getByText('added.pdf')).toBeInTheDocument();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'add ok 2' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää toinen kelvollinen' }));
     await expect(canvas.getByTestId('count')).toHaveTextContent('1');
     await expect(canvas.getByText('added-2.pdf')).toBeInTheDocument();
     await expect(canvas.queryByText('added.pdf')).not.toBeInTheDocument();
@@ -438,7 +438,7 @@ export const HookRejectionMessageOverride: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'add bad' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'lisää virheellinen' }));
     await expect(canvas.getByTestId('message')).toHaveTextContent('nope: 1');
   },
 };

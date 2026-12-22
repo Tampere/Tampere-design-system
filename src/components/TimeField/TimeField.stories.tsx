@@ -163,12 +163,12 @@ export const AccessibleNameViaAriaLabel: Story = {
 // would let it silently override the visible label's text (WCAG 2.5.3 Label in
 // Name), breaking voice-control activation by the visible label's wording.
 export const VisibleLabelWinsOverAriaLabel: Story = {
-  args: { 'aria-label': 'Should not win' },
+  args: { 'aria-label': 'Tätä nimeä ei käytetä' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText('Valitse kellonaika');
     await expect(input).toHaveAccessibleName('Valitse kellonaika');
-    await expect(input).not.toHaveAccessibleName('Should not win');
+    await expect(input).not.toHaveAccessibleName('Tätä nimeä ei käytetä');
   },
 };
 
@@ -653,7 +653,7 @@ export const ConsumerErrorWinsOverStepMismatchError: Story = {
     return (
       <>
         <TimeField {...args} error={error} />
-        <button onClick={() => setError(undefined)}>Clear consumer error</button>
+        <button onClick={() => setError(undefined)}>Poista sovelluksen virhe</button>
       </>
     );
   },
@@ -665,7 +665,7 @@ export const ConsumerErrorWinsOverStepMismatchError: Story = {
     await expect(
       canvas.queryByText('Valitse kellonaika sallitulla tarkkuudella')
     ).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear consumer error' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Poista sovelluksen virhe' }));
     await waitFor(() =>
       expect(canvas.getByText('Valitse kellonaika sallitulla tarkkuudella')).toBeVisible()
     );
@@ -751,7 +751,7 @@ export const RangeErrorClearsOnProgrammaticValueReset: Story = {
     return (
       <>
         <TimeField {...args} value={value} onChange={setValue} />
-        <button onClick={() => setValue('09:00')}>Set to 09:00</button>
+        <button onClick={() => setValue('09:00')}>Aseta 09:00</button>
       </>
     );
   },
@@ -762,7 +762,7 @@ export const RangeErrorClearsOnProgrammaticValueReset: Story = {
     await waitFor(() =>
       expect(canvas.getByText('Kellonaika on sallitun välin ulkopuolella')).toBeVisible()
     );
-    await userEvent.click(canvas.getByText('Set to 09:00'));
+    await userEvent.click(canvas.getByText('Aseta 09:00'));
     await waitFor(() =>
       expect(
         canvas.queryByText('Kellonaika on sallitun välin ulkopuolella')
@@ -779,7 +779,7 @@ export const RangeErrorFollowsMinMaxChanges: Story = {
     return (
       <>
         <TimeField {...args} min={min} max="17:00" defaultValue="09:00" />
-        <button onClick={() => setMin('10:00')}>Raise min to 10:00</button>
+        <button onClick={() => setMin('10:00')}>Aseta alarajaksi 10:00</button>
       </>
     );
   },
@@ -791,7 +791,7 @@ export const RangeErrorFollowsMinMaxChanges: Story = {
     ).not.toBeInTheDocument();
     // Raising `min` past the already-displayed value flags it — no
     // interaction with the input itself.
-    await userEvent.click(canvas.getByText('Raise min to 10:00'));
+    await userEvent.click(canvas.getByText('Aseta alarajaksi 10:00'));
     await waitFor(() =>
       expect(canvas.getByText('Kellonaika on sallitun välin ulkopuolella')).toBeVisible()
     );
@@ -925,7 +925,7 @@ export const RangeErrorFollowsMaxChanges: Story = {
     return (
       <>
         <TimeField {...args} min="08:00" max={max} defaultValue="16:00" />
-        <button onClick={() => setMax('15:00')}>Lower max to 15:00</button>
+        <button onClick={() => setMax('15:00')}>Aseta ylärajaksi 15:00</button>
       </>
     );
   },
@@ -934,7 +934,7 @@ export const RangeErrorFollowsMaxChanges: Story = {
     await expect(
       canvas.queryByText('Kellonaika on sallitun välin ulkopuolella')
     ).not.toBeInTheDocument();
-    await userEvent.click(canvas.getByText('Lower max to 15:00'));
+    await userEvent.click(canvas.getByText('Aseta ylärajaksi 15:00'));
     await waitFor(() =>
       expect(canvas.getByText('Kellonaika on sallitun välin ulkopuolella')).toBeVisible()
     );
@@ -1044,7 +1044,7 @@ export const ConsumerErrorWinsOverIncompleteError: Story = {
     return (
       <>
         <TimeField {...args} error={error} />
-        <button onClick={() => setError(undefined)}>Clear consumer error</button>
+        <button onClick={() => setError(undefined)}>Poista sovelluksen virhe</button>
       </>
     );
   },
@@ -1058,7 +1058,7 @@ export const ConsumerErrorWinsOverIncompleteError: Story = {
       canvas.queryByText('Anna kellonaika muodossa tunnit:minuutit')
     ).not.toBeInTheDocument();
     // Clearing the consumer error reveals the incomplete message underneath.
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear consumer error' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Poista sovelluksen virhe' }));
     await waitFor(() =>
       expect(canvas.getByText('Anna kellonaika muodossa tunnit:minuutit')).toBeVisible()
     );

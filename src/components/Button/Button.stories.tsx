@@ -196,16 +196,22 @@ export const WithoutText: Story = {
 export const IconOnlySquareAcrossVariants: Story = {
   render: (args) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-      <Button {...args} variant="primary" iconOnly aria-label="Etsi primary">
+      <Button {...args} variant="primary" iconOnly aria-label="Etsi, ensisijainen">
         <SearchIcon {...iconProps} />
       </Button>
-      <Button {...args} variant="secondary" iconOnly aria-label="Etsi secondary">
+      <Button {...args} variant="secondary" iconOnly aria-label="Etsi, toissijainen">
         <SearchIcon {...iconProps} />
       </Button>
-      <Button {...args} variant="secondary" iconOnly disabled aria-label="Etsi secondary disabled">
+      <Button
+        {...args}
+        variant="secondary"
+        iconOnly
+        disabled
+        aria-label="Etsi, toissijainen, pois käytöstä"
+      >
         <SearchIcon {...iconProps} />
       </Button>
-      <Button {...args} variant="tertiary" iconOnly aria-label="Etsi tertiary">
+      <Button {...args} variant="tertiary" iconOnly aria-label="Etsi, kolmas taso">
         <SearchIcon {...iconProps} />
       </Button>
     </div>
@@ -214,10 +220,10 @@ export const IconOnlySquareAcrossVariants: Story = {
     const canvas = within(canvasElement);
 
     for (const name of [
-      'Etsi primary',
-      'Etsi secondary',
-      'Etsi secondary disabled',
-      'Etsi tertiary',
+      'Etsi, ensisijainen',
+      'Etsi, toissijainen',
+      'Etsi, toissijainen, pois käytöstä',
+      'Etsi, kolmas taso',
     ]) {
       const button = canvas.getByRole('button', { name });
       const rect = button.getBoundingClientRect();
@@ -290,7 +296,7 @@ export const IconOnlyRounded: Story = {
       <Button {...args} aria-label="Etsi">
         <SearchIcon {...iconProps} />
       </Button>
-      <Button {...args} disabled aria-label="Etsi disabled">
+      <Button {...args} disabled aria-label="Etsi, pois käytöstä">
         <SearchIcon {...iconProps} />
       </Button>
     </div>
@@ -298,7 +304,7 @@ export const IconOnlyRounded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    for (const name of ['Etsi', 'Etsi disabled']) {
+    for (const name of ['Etsi', 'Etsi, pois käytöstä']) {
       const button = canvas.getByRole('button', { name });
       const style = getComputedStyle(button);
 
@@ -323,10 +329,10 @@ export const IconOnlyRoundedAcrossVariants: Story = {
   args: { iconOnly: true, radius: 'pill', 'aria-label': 'Etsi' },
   render: (args) => (
     <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-      <Button {...args} variant="secondary" aria-label="Etsi secondary">
+      <Button {...args} variant="secondary" aria-label="Etsi, toissijainen">
         <SearchIcon {...iconProps} />
       </Button>
-      <Button {...args} variant="tertiary" aria-label="Etsi tertiary">
+      <Button {...args} variant="tertiary" aria-label="Etsi, kolmas taso">
         <SearchIcon {...iconProps} />
       </Button>
     </div>
@@ -334,13 +340,13 @@ export const IconOnlyRoundedAcrossVariants: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const secondary = canvas.getByRole('button', { name: 'Etsi secondary' });
+    const secondary = canvas.getByRole('button', { name: 'Etsi, toissijainen' });
     const secondaryStyle = getComputedStyle(secondary);
     await expect(secondaryStyle.borderRadius).toBe('9999px');
     const secondaryRect = secondary.getBoundingClientRect();
     await expect(secondaryRect.width).toBe(secondaryRect.height);
 
-    const tertiary = canvas.getByRole('button', { name: 'Etsi tertiary' });
+    const tertiary = canvas.getByRole('button', { name: 'Etsi, kolmas taso' });
     await expect(getComputedStyle(tertiary).borderRadius).toBe('0px');
   },
 };
@@ -409,21 +415,21 @@ export const LabelIsSemiBold: Story = {
 export const ControlHeightConsistency: Story = {
   render: () => (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 16 }}>
-      <TextField inputLabel="Text input" placeholder="Input" />
-      <Select inputLabel="Select picker" options={['One', 'Two']} />
-      <Button variant="primary">Primary</Button>
-      <Button variant="secondary">Secondary</Button>
-      <Button variant="tertiary">Tertiary</Button>
+      <TextField inputLabel="Katuosoite" placeholder="Kirjoita osoite" />
+      <Select inputLabel="Kaupunginosa" options={['Hervanta', 'Kaleva']} />
+      <Button variant="primary">Tallenna</Button>
+      <Button variant="secondary">Peruuta</Button>
+      <Button variant="tertiary">Näytä lisää</Button>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const textInput = canvas.getByRole('textbox', { name: 'Text input' });
-    const selectInput = canvas.getByRole('combobox', { name: 'Select picker' });
-    const primary = canvas.getByRole('button', { name: 'Primary' });
-    const secondary = canvas.getByRole('button', { name: 'Secondary' });
-    const tertiary = canvas.getByRole('button', { name: 'Tertiary' });
+    const textInput = canvas.getByRole('textbox', { name: 'Katuosoite' });
+    const selectInput = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
+    const primary = canvas.getByRole('button', { name: 'Tallenna' });
+    const secondary = canvas.getByRole('button', { name: 'Peruuta' });
+    const tertiary = canvas.getByRole('button', { name: 'Näytä lisää' });
     const controls = [textInput, selectInput, primary, secondary, tertiary];
 
     const heightOf = (el: Element) => el.getBoundingClientRect().height;

@@ -14,8 +14,8 @@ const meta = {
     onClose: { action: 'closed' },
   },
   args: {
-    title: 'Modal title',
-    children: 'Modal content',
+    title: 'Ikkunan otsikko',
+    children: 'Ikkunan sisältö',
     size: 'md',
     opened: false,
     onClose: () => {},
@@ -28,17 +28,17 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    title: 'Modal title',
-    children: <div>Modal content goes here.</div>,
+    title: 'Ikkunan otsikko',
+    children: <div>Ikkunan sisältö tulee tähän.</div>,
     opened: false,
-    closeButtonProps: { 'aria-label': 'Close modal' },
+    closeButtonProps: { 'aria-label': 'Sulje ikkuna' },
   },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const opened = Boolean(args.opened);
     return (
       <>
-        <Button onClick={() => updateArgs({ opened: true })}>Open modal</Button>
+        <Button onClick={() => updateArgs({ opened: true })}>Avaa ikkuna</Button>
         <Modal
           {...args}
           opened={opened}
@@ -66,38 +66,38 @@ export const CloseButtonHasAccessibleName: Story = {
   // (rather than toggled via a click) to avoid depending on Mantine's
   // mount/transition timing.
   args: {
-    title: 'Modal title',
-    children: 'Modal content',
+    title: 'Ikkunan otsikko',
+    children: 'Ikkunan sisältö',
     opened: true,
-    closeButtonProps: { 'aria-label': 'Close modal' },
+    closeButtonProps: { 'aria-label': 'Sulje ikkuna' },
     onClose: () => {},
   },
   play: async () => {
     const body = within(document.body);
-    const closeButton = await body.findByRole('button', { name: 'Close modal' });
+    const closeButton = await body.findByRole('button', { name: 'Sulje ikkuna' });
     await expect(closeButton).toBeInTheDocument();
   },
 };
 
 export const Large: Story = {
   args: {
-    title: 'Large modal',
+    title: 'Suuri ikkuna',
     size: 'lg',
     children: (
       <div>
-        <p>Large modal content.</p>
-        <p>More content to show larger size.</p>
+        <p>Suuren ikkunan sisältö.</p>
+        <p>Lisää sisältöä, jotta suurempi koko näkyy.</p>
       </div>
     ),
     opened: false,
-    closeButtonProps: { 'aria-label': 'Close modal' },
+    closeButtonProps: { 'aria-label': 'Sulje ikkuna' },
   },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const opened = Boolean(args.opened);
     return (
       <>
-        <Button onClick={() => updateArgs({ opened: true })}>Open modal</Button>
+        <Button onClick={() => updateArgs({ opened: true })}>Avaa ikkuna</Button>
         <Modal
           {...args}
           opened={opened}
@@ -118,16 +118,16 @@ export const Large: Story = {
 export const WithoutTitle: Story = {
   args: {
     title: undefined,
-    children: <div>Modal without title.</div>,
+    children: <div>Ikkuna ilman otsikkoa.</div>,
     opened: false,
-    closeButtonProps: { 'aria-label': 'Close modal' },
+    closeButtonProps: { 'aria-label': 'Sulje ikkuna' },
   },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const opened = Boolean(args.opened);
     return (
       <>
-        <Button onClick={() => updateArgs({ opened: true })}>Open modal</Button>
+        <Button onClick={() => updateArgs({ opened: true })}>Avaa ikkuna</Button>
         <Modal
           {...args}
           opened={opened}
@@ -147,25 +147,25 @@ export const WithoutTitle: Story = {
 
 export const WithFooter: Story = {
   args: {
-    title: 'With footer',
+    title: 'Hakemuksen lähettäminen',
     children: (
       <div>
-        <p>Modal body</p>
+        <p>Haluatko lähettää hakemuksen?</p>
         <div style={{ marginTop: 16, display: 'flex', gap: 8 }}>
-          <Button variant="secondary">Cancel</Button>
-          <Button>Confirm</Button>
+          <Button variant="secondary">Peruuta</Button>
+          <Button>Lähetä</Button>
         </div>
       </div>
     ),
     opened: false,
-    closeButtonProps: { 'aria-label': 'Close modal' },
+    closeButtonProps: { 'aria-label': 'Sulje ikkuna' },
   },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const opened = Boolean(args.opened);
     return (
       <>
-        <Button onClick={() => updateArgs({ opened: true })}>Open modal</Button>
+        <Button onClick={() => updateArgs({ opened: true })}>Avaa ikkuna</Button>
         <Modal
           {...args}
           opened={opened}
