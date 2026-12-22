@@ -4,6 +4,7 @@ import { useArgs } from '@storybook/client-api';
 import { within, userEvent } from '@storybook/testing-library';
 import { expect } from 'storybook/test';
 import { TextField } from './TextField';
+import { CalendarIcon, TimeIcon } from '../../icons';
 
 const meta = {
   component: TextField,
@@ -324,6 +325,80 @@ export const FalsyRightSectionReservesNoPadding: Story = {
     const plain = canvas.getByRole('textbox', { name: 'Plain' });
     const falsy = canvas.getByRole('textbox', { name: 'Falsy section' });
     await expect(getComputedStyle(falsy).paddingRight).toBe(getComputedStyle(plain).paddingRight);
+  },
+};
+
+// #292: in a flex row the field is as wide as its content, so space for the clear button
+// must be reserved before it shows, or the field jumps.
+export const WidthStaysWhenClearButtonAppears: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      <div style={{ display: 'flex' }}>
+        <TextField inputLabel="Clearable" showClearButton />
+      </div>
+      <div style={{ display: 'flex' }}>
+        <TextField
+          inputLabel="With own icons"
+          showClearButton
+          rightSection={[
+            <CalendarIcon key="calendar" aria-hidden />,
+            <TimeIcon key="time" aria-hidden />,
+          ]}
+        />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+
+    for (const name of ['Clearable', 'With own icons']) {
+      const input = canvas.getByRole('textbox', { name });
+      const emptyWidth = input.getBoundingClientRect().width;
+      await userEvent.type(input, 'a');
+      await expect(canvas.getAllByRole('button', { name: 'Tyhjennä kenttä' })).not.toHaveLength(0);
+      await expect(input.getBoundingClientRect().width).toBe(emptyWidth);
+    }
+  },
+};
+
+// #292: the focus border looks thicker, but must not move the text or widen the field.
+export const FocusKeepsSizeAndTextInPlace: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Lisätiedot' },
+  render: (args) => (
+    <div style={{ display: 'flex' }}>
+      <TextField {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', { name: 'Lisätiedot' });
+    await document.fonts.ready;
+    const measure = () => {
+      const { width, height } = input.getBoundingClientRect();
+      const { borderLeftWidth, paddingLeft } = getComputedStyle(input);
+      return { width, height, textStart: parseFloat(borderLeftWidth) + parseFloat(paddingLeft) };
+    };
+    const resting = measure();
+
+    await userEvent.click(input);
+
+    await expect(input).toHaveFocus();
+    await expect(getComputedStyle(input).boxShadow).toContain('inset');
+    await expect(measure()).toEqual(resting);
+  },
+};
+
+export const FocusKeepsErrorBorder: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Lisätiedot', error: 'Pakollinen tieto' },
+  render: (args) => <TextField {...args} />,
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', { name: 'Lisätiedot' });
+    await userEvent.click(input);
+    await expect(input).toHaveFocus();
+    await expect(getComputedStyle(input).boxShadow).toBe('none');
   },
 };
 

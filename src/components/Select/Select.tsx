@@ -1,4 +1,5 @@
 import { Combobox, useCombobox } from '@mantine/core';
+import cx from 'clsx';
 import { useState } from 'react';
 import { ChevronDownIcon } from '../../icons/ChevronDownIcon.tsx';
 import { CloseIcon } from '../../icons/CloseIcon.tsx';
@@ -6,6 +7,7 @@ import { visuallyHidden } from '../../theme';
 
 import { IconButton } from '../IconButton';
 import { TextField } from '../TextField';
+import { rightSectionPadding } from '../TextField/TextField.css.ts';
 import {
   chevronOpen,
   dropDown,
@@ -179,8 +181,6 @@ export const Select = ({
     );
   });
 
-  // Array so TextField can count the icons itself and size its reserved
-  // padding accordingly — see TextField's `getRightSectionSize`.
   const rightSectionIcons = [
     !!currentValue && (
       <IconButton
@@ -250,7 +250,11 @@ export const Select = ({
           required={required}
           disabled={disabled}
           value={currentValue}
-          classNames={classNames}
+          classNames={{
+            ...classNames,
+            // Room for both icons also while the clear button is hidden, so the width doesn't jump (#292).
+            input: cx(rightSectionPadding.double, classNames?.input),
+          }}
           helperText={helperText}
           inputLabel={inputLabel}
           placeholder={placeholder}

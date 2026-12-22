@@ -490,6 +490,29 @@ export const TwoIconPadding: Story = {
   },
 };
 
+// #292: in a flex row the field is as wide as its content, so space for the clear button
+// must be reserved before it shows, or the field jumps.
+export const WidthStaysWhenClearButtonAppears: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'District', options: districts },
+  render: (args) => (
+    <div style={{ display: 'flex' }}>
+      <Select {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    const input = canvas.getByRole('combobox', { name: 'District' });
+    const emptyWidth = input.getBoundingClientRect().width;
+
+    await userEvent.click(input);
+    await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä valinta' })).toBeInTheDocument();
+    await expect(input.getBoundingClientRect().width).toBe(emptyWidth);
+  },
+};
+
 // #289: the clear button and the highlighted option follow a controlled value, also when the
 // app changes it.
 export const ControlledValue: Story = {

@@ -374,6 +374,11 @@ export const ClearButtonHiddenWhenDisabled: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'Tyhjennä kellonaika' })
     ).not.toBeInTheDocument();
+    // No room reserved for it either, or a narrow disabled field would cut off its value (#292).
+    const { paddingLeft, paddingRight } = getComputedStyle(
+      canvas.getByLabelText('Valitse kellonaika')
+    );
+    await expect(paddingRight).toBe(paddingLeft);
   },
 };
 
@@ -1240,5 +1245,29 @@ export const AcceptsAnExplicitId: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByLabelText('Kellonaika')).toHaveAttribute('id', 'booking-time');
+  },
+};
+
+// #292: in a flex row the field is as wide as its content, so space for the clear button
+// must be reserved before it shows, or the field jumps.
+export const WidthStaysWhenClearButtonAppears: Story = {
+  render: (args) => (
+    <>
+      <div style={{ display: 'flex' }}>
+        <TimeField {...args} label="Tyhjä" />
+      </div>
+      <div style={{ display: 'flex' }}>
+        <TimeField {...args} label="Täytetty" defaultValue="09:30" />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä kellonaika' })).toBeInTheDocument();
+    await expect(canvas.getByLabelText('Täytetty').getBoundingClientRect().width).toBe(
+      canvas.getByLabelText('Tyhjä').getBoundingClientRect().width
+    );
   },
 };

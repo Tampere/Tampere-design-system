@@ -127,3 +127,42 @@ export const LabelWeight: Story = {
     await expect(getComputedStyle(label).fontWeight).toBe('600');
   },
 };
+
+// #292: the focus border looks thicker, but must not move the text or widen the field.
+export const FocusKeepsSizeAndTextInPlace: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Lisätiedot' },
+  render: (args) => (
+    <div style={{ display: 'flex' }}>
+      <TextArea {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', { name: 'Lisätiedot' });
+    await document.fonts.ready;
+    const measure = () => {
+      const { width, height } = input.getBoundingClientRect();
+      const { borderLeftWidth, paddingLeft } = getComputedStyle(input);
+      return { width, height, textStart: parseFloat(borderLeftWidth) + parseFloat(paddingLeft) };
+    };
+    const resting = measure();
+
+    await userEvent.click(input);
+
+    await expect(input).toHaveFocus();
+    await expect(getComputedStyle(input).boxShadow).toContain('inset');
+    await expect(measure()).toEqual(resting);
+  },
+};
+
+export const FocusKeepsErrorBorder: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Lisätiedot', error: 'Pakollinen tieto' },
+  render: (args) => <TextArea {...args} />,
+  play: async ({ canvasElement }) => {
+    const input = within(canvasElement).getByRole('textbox', { name: 'Lisätiedot' });
+    await userEvent.click(input);
+    await expect(input).toHaveFocus();
+    await expect(getComputedStyle(input).boxShadow).toBe('none');
+  },
+};

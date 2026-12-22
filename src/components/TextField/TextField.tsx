@@ -49,7 +49,7 @@ const getInputStatus = (error?: TextFieldProps['error'], disabled?: boolean): In
 
 type SectionSize = 'single' | 'double';
 
-/** How much right padding to reserve, based on how many icons the section actually holds. */
+/** How much right padding to reserve, based on how many icons the section can hold. */
 const getRightSectionSize = (iconCount: number): SectionSize =>
   iconCount >= 2 ? 'double' : 'single';
 
@@ -123,11 +123,11 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
     const [textValue, setTextValue] = useState(String(defaultValue ?? ''));
     const currentValue = String(props.value ?? textValue);
 
-    // TextField padding is calculated based on which icons are shown in
-    // right and left sections
     const hasClearButton = !!showClearButton && currentValue.length > 0;
     // toArray skips `cond && <Icon />` falsy values (#244); a Fragment still counts as one.
-    const rightIconCount = hasClearButton ? 1 : Children.toArray(props.rightSection).length;
+    const ownIconCount = Children.toArray(props.rightSection).length;
+    // Counts the clear button also while it is hidden, so the field's width doesn't jump (#292).
+    const rightIconCount = Math.max(showClearButton ? 1 : 0, ownIconCount);
     const hasRightSection = rightIconCount > 0;
     const hasLeftSection = !!showSearchIcon || !!props.leftSection;
 

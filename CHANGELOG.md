@@ -19,6 +19,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Screen readers announce `Linkbox`'s eyebrow and description** as the link's description. They used to get only the title ([#264](https://github.com/Tampere/Tampere-design-system/issues/264)).
 - **`Card` and `Linkbox` render the eyebrow after the title in the DOM**, so screen readers read the title first. It still appears above the title ([#266](https://github.com/Tampere/Tampere-design-system/issues/266)).
 - **`Card` with `mediaPlacement="left"` stacks when the card is narrower than 768px**, as `Linkbox` already does. It now always fills its container's width, so a container sized by its content (such as a flex item without a width) needs a width of its own ([#120](https://github.com/Tampere/Tampere-design-system/issues/120)).
+- **Visual: `TextField`, `SearchField`, `Select`, `DateField` and `TimeField` keep their width when the clear button appears or disappears.** Space for the button is now always reserved, so an empty field cuts off a long placeholder about 30px earlier, and is about 30px wider where its width comes from its content ([#292](https://github.com/Tampere/Tampere-design-system/issues/292)).
+- **`DateField`'s calendar days are named like "perjantai 16. lokakuuta 2026"** for screen readers, instead of "16 lokakuu 2026". Update tests that find a day by its name ([#227](https://github.com/Tampere/Tampere-design-system/issues/227)).
+- **In a very narrow `SearchField`, `DateField` or `TimeField` the input no longer covers the button beside it** ([#292](https://github.com/Tampere/Tampere-design-system/issues/292)).
+- **Text fields no longer shift their text by a pixel or grow by 2px when focused.** The focus border looks the same ([#292](https://github.com/Tampere/Tampere-design-system/issues/292)).
 
 ## [1.0.2] - 2026-12-22
 

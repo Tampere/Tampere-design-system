@@ -2,8 +2,6 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { FocusTrap, Popover } from '@mantine/core';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
-import localizedFormat from 'dayjs/plugin/localizedFormat.js';
-import 'dayjs/locale/fi.js';
 import cx from 'clsx';
 import { TextField } from '../TextField';
 import { Button } from '../Button';
@@ -11,12 +9,11 @@ import { IconButton } from '../IconButton';
 import { CalendarIcon } from '../../icons/CalendarIcon';
 import { CloseIcon } from '../../icons/CloseIcon';
 import { DateFieldCalendar } from './DateFieldCalendar';
+import { CALENDAR_LOCALE, formatFullDate } from './locale';
+import { rightSectionPadding } from '../TextField/TextField.css.ts';
 import { popoverContent, visuallyHidden, triggerIcon } from './DateField.css.ts';
 
 dayjs.extend(customParseFormat);
-// Needed for the `LL` token (used for the fi-locale day-level live announcement
-// below) — without it dayjs leaves L/LL/LLL/LLLL unexpanded in `format()`.
-dayjs.extend(localizedFormat);
 
 const DATE_FORMAT = 'DD.MM.YYYY';
 
@@ -316,11 +313,7 @@ export function DateField({
       setSession({ ...session, staged: today, month: today });
       setLastSession({ staged: today, month: today });
     }
-    // 'LL' (fi locale: 'D. MMMM[ta] YYYY') rather than a literal 'D. MMMM YYYY'
-    // template — the latter yields the nominative month form (e.g. "elokuu"),
-    // which is grammatically wrong in this position; Finnish day-level dates need
-    // the partitive ("elokuuta"), which the locale's LL format already supplies.
-    setLiveMessage(dayjs(today).locale('fi').format('dddd LL'));
+    setLiveMessage(formatFullDate(today));
   }
 
   function handleMonthChange(month: Date) {
@@ -334,7 +327,7 @@ export function DateField({
       setSession((s) => (s.open ? { ...s, month } : s));
       setLastSession((l) => ({ ...l, month }));
     }
-    setLiveMessage(dayjs(month).locale('fi').format('MMMM YYYY'));
+    setLiveMessage(dayjs(month).locale(CALENDAR_LOCALE).format('MMMM YYYY'));
   }
 
   function handleStagedDateChange(date: Date) {
@@ -343,8 +336,7 @@ export function DateField({
       setSession((s) => (s.open ? { ...s, staged: date } : s));
       setLastSession((l) => ({ ...l, staged: date }));
     }
-    // See handleToday above re: 'LL' vs. a literal 'D. MMMM YYYY' template.
-    setLiveMessage(dayjs(date).locale('fi').format('dddd LL'));
+    setLiveMessage(formatFullDate(date));
   }
 
   // The date format is announced via the input's description (aria-describedby),
@@ -378,6 +370,8 @@ export function DateField({
   const fieldClassNames = {
     root: classNames?.root,
     wrapper: classNames?.input,
+    // Reserved also while the clear button is hidden, so the field's width doesn't jump (#292).
+    input: disabled ? undefined : rightSectionPadding.single,
     // With no visible helper text, take the description wrapper out of the flex
     // flow (visuallyHidden is position:absolute) so the format hint is announced
     // without adding a gap below the input.

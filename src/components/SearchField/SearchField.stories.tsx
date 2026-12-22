@@ -590,3 +590,53 @@ export const NarrowFlexRow: Story = {
     await expect(searchButton.getBoundingClientRect().right).toBeLessThanOrEqual(slotRight);
   },
 };
+
+// #292: an input can't get narrower than its padding. In a very narrow field it must not
+// spill over the search button and take its clicks.
+export const SearchButtonStaysClickableWhenVeryNarrow: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { ...Primary.args, inputLabel: '', 'aria-label': 'Hae' },
+  render: (args) => (
+    <div style={{ display: 'flex', width: 80 }}>
+      <SearchField {...args} fillAvailableSpace />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByRole('combobox', { name: 'Hae' });
+    const button = canvas.getByRole('button', { name: 'Search' });
+    const expectReachable = async () => {
+      const { left, top, height } = button.getBoundingClientRect();
+      // 4px in: the input's focus ring may reach 3px over the button's edge.
+      const hit = document.elementFromPoint(left + 4, top + height / 2);
+      await expect(button.contains(hit)).toBe(true);
+    };
+
+    await expectReachable();
+    await userEvent.type(input, 'a');
+    await expect(input).toHaveFocus();
+    await expectReachable();
+  },
+};
+
+// #292: in a flex row the field is as wide as its content, so space for the clear button
+// must be reserved before it shows, or the field jumps.
+export const WidthStaysWhenClearButtonAppears: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: { inputLabel: 'Haku', clearButtonLabel: 'Tyhjennä haku', searchButtonLabel: 'Hae' },
+  render: (args) => (
+    <div style={{ display: 'flex' }}>
+      <SearchField {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+    const input = canvas.getByRole('combobox', { name: 'Haku' });
+    const emptyWidth = input.getBoundingClientRect().width;
+
+    await userEvent.type(input, 'a');
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä haku' })).toBeInTheDocument();
+    await expect(input.getBoundingClientRect().width).toBe(emptyWidth);
+  },
+};
