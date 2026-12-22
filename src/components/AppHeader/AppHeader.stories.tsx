@@ -932,8 +932,10 @@ export const HeaderLandmarksAndSlots: StoryObj<typeof AppHeader> = {
     await expect(canvas.getByRole('link', { name: 'Ostoskori (0)' })).not.toBeNull();
     await expect(canvas.getByRole('button', { name: 'Kirjaudu' })).not.toBeNull();
 
-    // The brand link names itself from the logo alone — concatenating an
-    // arbitrary site name would make the accessible name unstable per consumer.
+    // The logos stay hidden: the brand link has a name of its own, and an exposed logo would add another.
+    await expect(canvas.queryByRole('img')).toBeNull();
+
+    // The site name stays out of the link's name: it would make the name vary per consumer.
     const brand = canvas.getByRole('link', { name: 'Tampere, siirry palvelun etusivulle' });
     await expect(brand).toHaveAttribute('href', '/');
     await expect(within(brand).queryByText('Sivuston nimi')).toBeNull();
