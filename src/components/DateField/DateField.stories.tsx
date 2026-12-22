@@ -1340,6 +1340,47 @@ export const ClearButtonHiddenWhenDisabled: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.queryByLabelText('Tyhjennä päivämäärä')).not.toBeInTheDocument();
+    // No room reserved for it either, or a narrow disabled field would cut off its value (#292).
+    const { paddingLeft, paddingRight } = getComputedStyle(
+      canvas.getByLabelText('Valitse päivämäärä')
+    );
+    await expect(paddingRight).toBe(paddingLeft);
+  },
+};
+
+// #292: in a flex row the field is as wide as its content, so space for the clear button
+// must be reserved before it shows, or the field jumps.
+export const WidthStaysWhenClearButtonAppears: Story = {
+  render: (args) => (
+    <>
+      <div style={{ display: 'flex' }}>
+        <DateField {...args} label="Tyhjä" />
+      </div>
+      <div style={{ display: 'flex' }}>
+        <DateField {...args} label="Täytetty" value={new Date(2025, 7, 16)} />
+      </div>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await document.fonts.ready;
+
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä päivämäärä' })).toBeInTheDocument();
+    await expect(canvas.getByLabelText('Täytetty').getBoundingClientRect().width).toBe(
+      canvas.getByLabelText('Tyhjä').getBoundingClientRect().width
+    );
+  },
+};
+
+// #227: weekday, and the partitive month Finnish uses in a full date.
+export const DayButtonsHaveFullFinnishDateAsName: Story = {
+  args: { value: new Date(2026, 9, 12) },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByLabelText('Avaa kalenteri'));
+
+    await expect(
+      await within(document.body).findByRole('button', { name: 'perjantai 16. lokakuuta 2026' })
+    ).toHaveTextContent('16');
   },
 };
 

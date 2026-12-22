@@ -5,6 +5,7 @@ const {
   primitives: { spacing },
   theme: {
     states,
+    strokeWeight,
     font,
     components: { input: inputVars, textField, controlHeight, typography, iconButton },
     text,
@@ -39,6 +40,13 @@ export const wrapper = style({
 export const inputContainer = style({
   display: 'flex',
   minWidth: 0,
+});
+
+// An input can't get narrower than its padding, so in a very narrow field it spills over
+// endInstance's button. Clip that edge, leaving room for the focus ring; clipping also lets
+// the button take the clicks.
+globalStyle(`${inputContainer} > ${wrapper}`, {
+  clipPath: `inset(-100vmax calc(${strokeWeight} * -1.5) -100vmax -100vmax)`,
 });
 
 export const section = style({
@@ -82,7 +90,9 @@ export const inputRoot = style({
       background: background.default,
     },
     '&:focus-visible': {
-      border: `${inputVars.stroke.weight.focus} solid ${states.focus}`,
+      border: `${inputVars.stroke.weight.default} solid ${states.focus}`,
+      // The rest of the focus weight is drawn inside: a thicker border would move the text (#292).
+      boxShadow: `inset 0 0 0 calc(${inputVars.stroke.weight.focus} - ${inputVars.stroke.weight.default}) ${states.focus}`,
       background: background.default,
       ...focusRing,
     },
@@ -112,6 +122,7 @@ export const rightSectionPadding = styleVariants({
 
 globalStyle(`${inputRoot}[data-error="true"]`, {
   border: `${inputVars.stroke.weight.default} solid ${states.error}`,
+  boxShadow: 'none',
 });
 
 export const labelRoot = style({

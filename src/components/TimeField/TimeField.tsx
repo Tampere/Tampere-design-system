@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import cx from 'clsx';
 import { TextField } from '../TextField';
+import { rightSectionPadding } from '../TextField/TextField.css.ts';
 import { Button } from '../Button';
 import { IconButton } from '../IconButton';
 import { TimeIcon } from '../../icons/TimeIcon';
@@ -358,7 +359,11 @@ export function TimeField({
       // region, typed digits included, stays in the placeholder colour until
       // blur revalidates.
       data-empty={currentValue === '' && !validity.incomplete ? 'true' : undefined}
-      classNames={{ root: classNames?.root, input: cx(timeInput, classNames?.input) }}
+      classNames={{
+        root: classNames?.root,
+        // Padding reserved also while the clear button is hidden, so the width doesn't jump (#292).
+        input: cx(timeInput, !disabled && rightSectionPadding.single, classNames?.input),
+      }}
       rightSectionPointerEvents={showClear ? 'auto' : 'none'}
       rightSection={
         showClear ? (

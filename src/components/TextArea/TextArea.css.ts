@@ -48,7 +48,9 @@ export const inputRoot = style({
       background: background.default,
     },
     '&:focus-visible': {
-      border: `${inputVars.stroke.weight.focus} solid ${states.focus}`,
+      border: `${inputVars.stroke.weight.default} solid ${states.focus}`,
+      // The rest of the focus weight is drawn inside: a thicker border would move the text (#292).
+      boxShadow: `inset 0 0 0 calc(${inputVars.stroke.weight.focus} - ${inputVars.stroke.weight.default}) ${states.focus}`,
       background: background.default,
       ...focusRing,
     },
@@ -64,6 +66,7 @@ export const inputRoot = style({
 
 globalStyle(`${inputRoot}[data-error="true"]`, {
   border: `${inputVars.stroke.weight.default} solid ${states.error}`,
+  boxShadow: 'none',
 });
 
 export const labelRoot = style({

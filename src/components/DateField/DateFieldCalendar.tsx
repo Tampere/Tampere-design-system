@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Calendar } from '@mantine/dates';
 import '@mantine/dates/styles.layer.css';
 import dayjs from 'dayjs';
-import 'dayjs/locale/fi.js';
 import cx from 'clsx';
+import { CALENDAR_LOCALE, formatFullDate } from './locale';
 import { Button } from '../Button';
 import { IconButton } from '../IconButton';
 import { ChevronLeftIcon } from '../../icons/ChevronLeftIcon';
@@ -238,11 +238,12 @@ export function DateFieldCalendar({
       */}
       <div className={calendarGrid} ref={gridRef}>
         <Calendar
-          locale="fi"
+          locale={CALENDAR_LOCALE}
+          getDayAriaLabel={formatFullDate}
           firstDayOfWeek={1}
           level="month"
           weekdayFormat={(dateStr) => {
-            const label = dayjs(dateStr).locale('fi').format('dd');
+            const label = dayjs(dateStr).locale(CALENDAR_LOCALE).format('dd');
             return label.charAt(0).toUpperCase() + label.slice(1);
           }}
           date={dayjs(calendarMonth).format('YYYY-MM-DD')}
