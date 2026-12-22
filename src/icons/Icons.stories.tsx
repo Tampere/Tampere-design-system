@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { SVGProps, ComponentType } from 'react';
+import { expect } from 'storybook/test';
+import * as allIcons from '.';
 import { AddIcon } from './AddIcon';
 import { AiIcon } from './AiIcon';
 import { AirplaneIcon } from './AirplaneIcon';
@@ -227,4 +229,30 @@ export const AllIcons: Story = {
       </div>
     </div>
   ),
+};
+
+// Drawn smaller on purpose.
+const smallIcons = /^(Arrow|Chevron|Checkmark|Trashcan)/;
+
+export const IconsFillTheirFrame: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <>
+      {Object.entries(allIcons).map(([name, Icon]) => (
+        <Icon key={name} data-testid={name} />
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const problems = Object.keys(allIcons).flatMap((name) => {
+      const svg = canvasElement.querySelector<SVGSVGElement>(`[data-testid="${name}"]`)!;
+      const { x, y, width, height } = svg.getBBox();
+      const found = [];
+      if (svg.getAttribute('viewBox') !== '0 0 24 24') found.push('viewBox');
+      if (Math.min(x, y) < -0.05 || Math.max(x + width, y + height) > 24.05) found.push('overflow');
+      if (!smallIcons.test(name) && Math.max(width, height) < 22.9) found.push('too small');
+      return found.map((problem) => `${name}: ${problem}`);
+    });
+    await expect(problems).toEqual([]);
+  },
 };
