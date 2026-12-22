@@ -223,6 +223,20 @@ export function AppHeaderMenu({
     };
   }, [opened, handleClose]);
 
+  // An open menu would cover the element focus moves to (#262). `focusin` rather than
+  // `focusout`, which also fires when the browser tab or window loses focus.
+  useEffect(() => {
+    if (!opened) return;
+    function handleFocusIn(event: FocusEvent) {
+      const target = event.target as Node;
+      if (dropdownRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      close();
+    }
+    document.addEventListener('focusin', handleFocusIn);
+    return () => document.removeEventListener('focusin', handleFocusIn);
+  }, [opened, close]);
+
   return (
     <Popover
       opened={opened}

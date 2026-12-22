@@ -1963,6 +1963,143 @@ export const MenuPanelIsReachableByTabFromTrigger: StoryObj<typeof AppHeaderMenu
   },
 };
 
+function MenuBetweenLinks({ triggerVariant }: { triggerVariant?: 'labeledIcon' | 'button' }) {
+  return (
+    <>
+      <a href="#ennen">Ennen valikkoa</a>
+      <AppHeaderMenu
+        items={navigation}
+        navAriaLabel="Päänavigaatio"
+        menuButtonLabel="Valikko"
+        languagesAriaLabel="Kieli"
+        triggerVariant={triggerVariant}
+      />
+      <a href="#sisalto">Sivun sisältö</a>
+    </>
+  );
+}
+
+// #262: a menu left open covers the element that has just received focus.
+export const MenuClosesWhenTabLeavesThePanel: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    within(dropdown).getByRole('link', { name: 'Yhteystiedot' }).focus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.tab();
+
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(dropdown.isConnected).toBe(false));
+    await expect(canvas.getByRole('link', { name: 'Sivun sisältö' })).toHaveFocus();
+  },
+};
+
+export const MenuStaysOpenWhenShiftTabReturnsToTheTrigger: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    within(dropdown).getByRole('link', { name: 'Palvelut' }).focus();
+    await userEvent.tab({ shift: true });
+
+    await expect(trigger).toHaveFocus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+const shiftTabFromTriggerClosesMenu: StoryObj<typeof AppHeaderMenu>['play'] = async ({
+  canvasElement,
+}) => {
+  const { page } = await import('@vitest/browser/context');
+  const canvas = within(canvasElement);
+
+  await page.viewport(480, 800);
+  const trigger = canvas.getByRole('button', { name: 'Valikko' });
+  await openMenuAndGetDropdown(trigger);
+
+  trigger.focus();
+  await userEvent.tab({ shift: true });
+
+  await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+  await expect(canvas.getByRole('link', { name: 'Ennen valikkoa' })).toHaveFocus();
+};
+
+export const MenuClosesWhenShiftTabLeavesTheTrigger: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: shiftTabFromTriggerClosesMenu,
+};
+
+export const MenuClosesWhenShiftTabLeavesTheMultiRowTrigger: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks triggerVariant="button" />,
+  play: shiftTabFromTriggerClosesMenu,
+};
+
+export const MenuStaysOpenWhenTheWindowLosesFocus: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    // A test can't switch windows; blur() fires the same focusout, with no relatedTarget.
+    const link = within(dropdown).getByRole('link', { name: 'Palvelut' });
+    link.focus();
+    link.blur();
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+// #263: the search field has to shrink instead of sliding under the menu button.
+export const MultiRowControlsDoNotOverlapAt320: StoryObj<typeof AppHeader> = {
+  render: () => (
+    // Cancels the preview's own margin, so the header spans the viewport as in real use.
+    <div style={{ position: 'absolute', insetInline: 0, top: 0 }}>
+      <AppHeader
+        layout="multi-row"
+        siteName="Sivuston nimi"
+        homeHref="/"
+        navigation={navigation}
+        navAriaLabel="Päänavigaatio"
+        secondaryNavigation={secondaryNavigation}
+        languages={languages}
+        currentLanguage="fi"
+        search={<AppHeaderSearchField />}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(320, 640);
+    await waitFor(() => expect(canvas.getByRole('banner').getBoundingClientRect().width).toBe(320));
+
+    const input = canvas.getByRole('combobox', { name: 'Etsi' }).getBoundingClientRect();
+    const search = canvas.getByRole('button', { name: 'Hae' }).getBoundingClientRect();
+    const menu = canvas.getByRole('button', { name: 'Valikko' }).getBoundingClientRect();
+
+    await expect(input.right).toBeLessThanOrEqual(search.left);
+    await expect(search.right).toBeLessThanOrEqual(menu.left);
+    await expect(menu.right).toBeLessThanOrEqual(320);
+  },
+};
+
 export const MultipleInlineActionsShareOneRow: StoryObj<typeof AppHeader> = {
   // Every other story passes a single action, which is why a block-level
   // wrapper went unnoticed: with two, they stack with no gap — and the
