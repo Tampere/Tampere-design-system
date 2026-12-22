@@ -6,6 +6,7 @@ const fills = {
 export function TampereLogo({
   className,
   variant = 'colored',
+  'aria-label': ariaLabel = 'Tampere Finland',
   ...props
 }: { className?: string; variant?: keyof typeof fills } & React.AriaAttributes) {
   const fill = fills[variant];
@@ -21,6 +22,8 @@ export function TampereLogo({
       height="50"
       viewBox="0.600098 11 131.4 30"
       fill="none"
+      role="img"
+      aria-label={ariaLabel}
       {...props}
     >
       <g>
