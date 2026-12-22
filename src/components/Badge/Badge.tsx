@@ -69,7 +69,11 @@ export function Badge(props: BadgeProps) {
     >
       {/* Trailing space so the status isn't announced as one word with the label. */}
       {announced && <span className={visuallyHidden}>{announced} </span>}
-      {icon && <span className={badgeIcon}>{icon}</span>}
+      {icon && (
+        <span className={badgeIcon} aria-hidden="true">
+          {icon}
+        </span>
+      )}
       {children}
     </span>
   );

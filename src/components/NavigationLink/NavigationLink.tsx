@@ -65,6 +65,9 @@ export function NavigationLink({
   // would announce every unselected link as current.
   const currentValue = ariaCurrent ?? (isSelected ? 'page' : undefined);
 
+  // Without text or a label an icon is the link's only name, so it must stay exposed.
+  const isNamed = !!(children || props['aria-label'] || props['aria-labelledby']);
+
   // Dev-only guard: startIcon/endIcon render only in the default <a> branch
   // below — renderLink returns its own element instead, so either icon prop
   // would otherwise be silently dropped with no error.
@@ -84,9 +87,17 @@ export function NavigationLink({
 
   return (
     <a href={href} className={classes} aria-current={currentValue} {...props}>
-      {startIcon ? <span className={iconWrapper}>{startIcon}</span> : null}
+      {startIcon ? (
+        <span className={iconWrapper} aria-hidden={isNamed || undefined}>
+          {startIcon}
+        </span>
+      ) : null}
       {children}
-      {endIcon ? <span className={iconWrapper}>{endIcon}</span> : null}
+      {endIcon ? (
+        <span className={iconWrapper} aria-hidden={isNamed || undefined}>
+          {endIcon}
+        </span>
+      ) : null}
     </a>
   );
 }

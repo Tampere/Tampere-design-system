@@ -7,6 +7,7 @@ const {
     cornerRadius: { sharp: cornerRadius },
     components: { icon, typography, labeledIconButton },
     focusRing,
+    focusRingInverted,
   },
 } = vars;
 const gap = labeledIconButton.spacing;
@@ -51,12 +52,16 @@ export const label = style({
   lineHeight: '100%',
 });
 
-function variantStyle(foreground: (typeof iconButtonForeground)['default'], background: string) {
+function variantStyle(
+  foreground: (typeof iconButtonForeground)['default'],
+  background: string,
+  ring: typeof focusRing
+) {
   return style({
     color: foreground.default,
     selectors: {
       '&:hover': { background, color: foreground.hover },
-      '&:focus-visible': { background, color: foreground.focus, ...focusRing },
+      '&:focus-visible': { background, color: foreground.focus, ...ring },
       '&:active': { background, color: foreground.active },
       '&:disabled': { background: 'none', color: foreground.disabled },
     },
@@ -64,6 +69,8 @@ function variantStyle(foreground: (typeof iconButtonForeground)['default'], back
 }
 
 export const variants = styleVariants({
-  inverted: [variantStyle(iconButtonForeground.inverted, iconButtonBackground.inverted)],
-  default: [variantStyle(iconButtonForeground.default, iconButtonBackground.default)],
+  inverted: [
+    variantStyle(iconButtonForeground.inverted, iconButtonBackground.inverted, focusRingInverted),
+  ],
+  default: [variantStyle(iconButtonForeground.default, iconButtonBackground.default, focusRing)],
 });

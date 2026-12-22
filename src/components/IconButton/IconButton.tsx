@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { AriaAttributes, PropsWithChildren } from 'react';
 import { ActionIcon, type ActionIconProps, createPolymorphicComponent } from '@mantine/core';
 import { mergeClassNames } from '../../utils';
 import { iconWrapper, iconRoot } from './IconButton.css.ts';
@@ -15,7 +15,16 @@ export interface Props extends ActionIconProps, PropsWithChildren {
   };
 }
 
-function IconButtonComponent({ variant = 'default', size, classNames, ...props }: Props) {
+function IconButtonComponent({
+  variant = 'default',
+  size,
+  classNames,
+  attributes,
+  ...props
+}: Props & AriaAttributes) {
+  // Without a label the children are the button's only name, so they must stay exposed.
+  const isLabelled = !!(props['aria-label'] || props['aria-labelledby']);
+
   const defaultClassNames = {
     root: iconRoot[variant],
     icon: iconWrapper,
@@ -28,6 +37,10 @@ function IconButtonComponent({ variant = 'default', size, classNames, ...props }
       {...props}
       variant={variant}
       classNames={mergeClassNames(defaultClassNames, classNames)}
+      attributes={{
+        ...attributes,
+        icon: { 'aria-hidden': isLabelled || undefined, ...attributes?.icon },
+      }}
     />
   );
 }
