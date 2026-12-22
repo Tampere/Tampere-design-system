@@ -23,8 +23,8 @@ export function AppHeaderBrand({
       {/* The link wraps the logo only: an accessible name concatenating
           "Tampere" with an arbitrary site name reads poorly and changes
           per consumer. */}
-      <a href={homeHref} className={brandLink} aria-label="Tampere">
-        <TampereVaakuna className={primaryLogo} />
+      <a href={homeHref} className={brandLink} aria-label="Tampere, siirry palvelun etusivulle">
+        <TampereVaakuna className={primaryLogo} aria-hidden="true" />
       </a>
       {siteName ? <span className={siteNameClassName}>{siteName}</span> : null}
     </div>

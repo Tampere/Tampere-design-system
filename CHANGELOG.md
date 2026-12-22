@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`DateField`'s calendar days are named like "perjantai 16. lokakuuta 2026"** for screen readers, instead of "16 lokakuu 2026". Update tests that find a day by its name ([#227](https://github.com/Tampere/Tampere-design-system/issues/227)).
 - **In a very narrow `SearchField`, `DateField` or `TimeField` the input no longer covers the button beside it** ([#292](https://github.com/Tampere/Tampere-design-system/issues/292)).
 - **Text fields no longer shift their text by a pixel or grow by 2px when focused.** The focus border looks the same ([#292](https://github.com/Tampere/Tampere-design-system/issues/292)).
+- **`AppHeader`'s logo link says where it goes.** Screen readers now read it as "Tampere, siirry palvelun etusivulle" instead of "Tampere". Update tests that find the link by its name ([#265](https://github.com/Tampere/Tampere-design-system/issues/265)).
 
 ## [1.0.2] - 2026-12-22
 

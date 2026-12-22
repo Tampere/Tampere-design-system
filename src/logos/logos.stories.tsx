@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { TampereLogo } from './TampereLogo';
 import { TampereVaakuna } from './TampereVaakuna';
 import { TampereVaakunaWhite } from './TampereVaakunaWhite';
@@ -120,6 +120,44 @@ export const TampereVaakunaWhiteViewBoxIsCroppedToInk: Story = {
   play: async ({ canvasElement }) => {
     const svg = canvasElement.querySelector('svg') as SVGElement;
     await expect(svg.getAttribute('viewBox')).toBe('0 0.34 158 40.53');
+  },
+  tags: ['!dev', '!autodocs'],
+};
+
+export const LogosHaveTextAlternatives: Story = {
+  // #265: the default name is the text visible in the logo.
+  render: () => (
+    <>
+      <TampereLogo />
+      <TampereVaakuna />
+      <TampereVaakunaWhite />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const names = within(canvasElement)
+      .getAllByRole('img')
+      .map((logo) => logo.getAttribute('aria-label'));
+    await expect(names).toEqual(['Tampere Finland', 'Tampere', 'Tampere']);
+  },
+  tags: ['!dev', '!autodocs'],
+};
+
+export const LogoTextAlternativeCanBeChanged: Story = {
+  render: () => (
+    <>
+      {[TampereLogo, TampereVaakuna, TampereVaakunaWhite].map((Logo) => (
+        <div key={Logo.name}>
+          <Logo aria-label="Tampereen kaupunki" />
+          <Logo aria-hidden />
+        </div>
+      ))}
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    // `getAllByRole` skips the hidden ones.
+    const logos = within(canvasElement).getAllByRole('img');
+    await expect(logos).toHaveLength(3);
+    for (const logo of logos) await expect(logo).toHaveAccessibleName('Tampereen kaupunki');
   },
   tags: ['!dev', '!autodocs'],
 };

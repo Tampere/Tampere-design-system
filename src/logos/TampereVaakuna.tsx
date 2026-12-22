@@ -1,4 +1,8 @@
-export function TampereVaakuna({ className }: { className?: string }) {
+export function TampereVaakuna({
+  className,
+  'aria-label': ariaLabel = 'Tampere',
+  ...props
+}: { className?: string } & React.AriaAttributes) {
   return (
     <svg
       className={className}
@@ -7,6 +11,9 @@ export function TampereVaakuna({ className }: { className?: string }) {
       height="40"
       viewBox="0 0 158 40"
       fill="none"
+      role="img"
+      aria-label={ariaLabel}
+      {...props}
     >
       <g>
         <path

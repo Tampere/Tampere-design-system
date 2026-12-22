@@ -1,5 +1,6 @@
 export function TampereVaakunaWhite({
   className,
+  'aria-label': ariaLabel = 'Tampere',
   ...props
 }: { className?: string } & React.AriaAttributes) {
   // Cropped to the ink (plus the 0.5-wide stroke) so a CSS height sizes the mark
@@ -12,6 +13,8 @@ export function TampereVaakunaWhite({
       height="41"
       viewBox="0 0.34 158 40.53"
       fill="none"
+      role="img"
+      aria-label={ariaLabel}
       {...props}
     >
       <g>

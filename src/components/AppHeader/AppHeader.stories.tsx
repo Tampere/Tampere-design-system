@@ -934,7 +934,7 @@ export const HeaderLandmarksAndSlots: StoryObj<typeof AppHeader> = {
 
     // The brand link names itself from the logo alone — concatenating an
     // arbitrary site name would make the accessible name unstable per consumer.
-    const brand = canvas.getByRole('link', { name: 'Tampere' });
+    const brand = canvas.getByRole('link', { name: 'Tampere, siirry palvelun etusivulle' });
     await expect(brand).toHaveAttribute('href', '/');
     await expect(within(brand).queryByText('Sivuston nimi')).toBeNull();
   },
@@ -947,7 +947,7 @@ export const BrandLinkHasFocusVisibleRing: StoryObj<typeof AppHeader> = {
   render: () => <AppHeader navAriaLabel="Päänavigaatio" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const brand = canvas.getByRole('link', { name: 'Tampere' });
+    const brand = canvas.getByRole('link', { name: 'Tampere, siirry palvelun etusivulle' });
     (brand as HTMLAnchorElement).focus();
     const style = getComputedStyle(brand);
     await expect(style.outlineStyle).toBe('solid');
@@ -1207,7 +1207,9 @@ export const LanguagesAreOptional: StoryObj<typeof AppHeader> = {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('banner')).not.toBeNull();
     await expect(canvas.queryByRole('navigation', { name: 'Kieli' })).toBeNull();
-    await expect(canvas.getByRole('link', { name: 'Tampere' })).toHaveAttribute('href', '/');
+    await expect(
+      canvas.getByRole('link', { name: 'Tampere, siirry palvelun etusivulle' })
+    ).toHaveAttribute('href', '/');
   },
 };
 
@@ -1522,7 +1524,7 @@ export const SingleRowIsTheDefault: StoryObj<typeof AppHeader> = {
     // both share the same grandparent — the row div checked below.
     const header = canvas.getByRole('banner');
     const nav = canvas.getByRole('navigation', { name: 'Päänavigaatio' });
-    const brand = canvas.getByRole('link', { name: 'Tampere' });
+    const brand = canvas.getByRole('link', { name: 'Tampere, siirry palvelun etusivulle' });
     await expect(nav.closest('header')).toBe(header);
     await expect(nav.parentElement?.parentElement).toBe(brand.closest('header')?.firstElementChild);
 
