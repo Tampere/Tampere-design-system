@@ -20,6 +20,7 @@ import {
   alignVariants,
   group,
   list,
+  scrollableRoot,
   scrollButton,
   tab,
   tabLabel,
@@ -112,7 +113,7 @@ export const Tabs = ({
       activateTabWithKeyboard={activateTabWithKeyboard}
       keepMounted={keepMounted}
       id={id}
-      classNames={mergeClassNames({}, classNames)}
+      classNames={mergeClassNames(scrollable ? { root: scrollableRoot } : {}, classNames)}
     >
       <TabsListContext value={contextValue}>{children}</TabsListContext>
     </MantineTabs>

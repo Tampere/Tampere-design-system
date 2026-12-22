@@ -32,7 +32,15 @@ export const breadcrumbs = style({
 
 export const breadcrumbsList = style({
   display: 'inline-flex',
+  flexWrap: 'wrap',
+  rowGap: spacing[1],
   listStyle: 'none',
+});
+
+// Keeps the separator beside its label, on the last line when the label wraps.
+export const breadcrumbsListItem = style({
+  display: 'flex',
+  alignItems: 'flex-end',
 });
 
 export const breadcrumbItem = style({
@@ -49,6 +57,7 @@ export const breadcrumbItem = style({
   display: 'inline-flex',
   alignItems: 'center',
   color: text.secondary,
+  overflowWrap: 'anywhere',
 });
 
 export const breadcrumbListItem = style([
@@ -61,7 +70,6 @@ export const breadcrumbListItem = style([
         fontSize: typography.p2.fontSize,
         fontWeight: bcVars.activePageFontWeight,
         lineHeight: typography.p2.lineHeight,
-        wordWrap: 'break-word',
         pointerEvents: 'none',
       },
     },

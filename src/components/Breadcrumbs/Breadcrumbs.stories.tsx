@@ -129,3 +129,53 @@ export const MobileSingleItem: Story = {
     await expect(canvas.queryByRole('link')).not.toBeInTheDocument();
   },
 };
+
+// #208: a trail wider than its container used to squash its items instead of wrapping.
+export const LongTrailWrapsBetweenItems: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    items: sevenItems,
+  },
+  render: (args) => (
+    <div style={{ width: 288 }} data-testid="container">
+      <Breadcrumbs {...args} />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const container = canvas.getByTestId('container');
+    const items = canvas.getAllByRole('listitem');
+
+    await expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+
+    const rows = new Set(items.map((item) => Math.round(item.getBoundingClientRect().top)));
+    await expect(rows.size).toBeGreaterThan(1);
+
+    for (const item of items.slice(0, -1)) {
+      const link = within(item).getByRole('link').getBoundingClientRect();
+      const separator = within(item).getByText('›').getBoundingClientRect();
+      await expect(separator.left).toBeGreaterThanOrEqual(link.right);
+      await expect(separator.top).toBeLessThan(link.bottom);
+    }
+  },
+};
+
+export const LongLabelBreaksInsideTheWord: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    items: [
+      { label: 'Varhaiskasvatushakemuksen liitteet', href: '/liitteet' },
+      { label: 'Asukaspysäköintitunnushakemus' },
+    ],
+  },
+  render: (args) => (
+    <div style={{ width: 160 }} data-testid="container">
+      <Breadcrumbs {...args} />
+      <Breadcrumbs {...args} items={[...args.items].reverse()} ariaLabel="Mobiili" isMobile />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const container = within(canvasElement).getByTestId('container');
+    await expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+  },
+};

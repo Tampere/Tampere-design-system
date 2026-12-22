@@ -17,6 +17,10 @@ const textColorMap = {
   h5: vars.theme.text.header,
 };
 
+// `break-word` rather than `anywhere`, which would also shrink the text's min-content
+// width and so squeeze table columns and flex items down to single letters.
+const wrapLongWords = { overflowWrap: 'break-word' } as const;
+
 function getHeaderStyleObject(variant: HeaderKeys) {
   return {
     margin: vars.theme.components.typography.margin,
@@ -25,6 +29,7 @@ function getHeaderStyleObject(variant: HeaderKeys) {
     fontWeight: vars.theme.components.typography[variant].fontWeight,
     lineHeight: vars.theme.components.typography[variant].lineHeight,
     color: textColorMap[variant],
+    ...wrapLongWords,
   };
 }
 
@@ -36,6 +41,7 @@ function getParagraphStyleObject(variant: ParagraphKeys) {
     fontWeight: vars.theme.components.typography[variant].fontWeight,
     lineHeight: vars.theme.components.typography[variant].lineHeight,
     color: textColorMap[variant],
+    ...wrapLongWords,
   };
 }
 
