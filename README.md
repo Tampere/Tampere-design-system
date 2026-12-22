@@ -96,10 +96,10 @@ my-projects/
 Build Tampere Design System as instructed above, then install it inside your project:
 
 ```bash
-npm install ../Tampere-design-system
+npm install --install-links ../Tampere-design-system
 ```
 
-npm v7+ installs the peer dependencies automatically. To install specific versions, add them explicitly to the command above; the packages and their supported versions are listed under `peerDependencies` in [`package.json`](package.json).
+`--install-links` copies the package into your project and installs its peer dependencies. Without it, npm 10 only links the folder. To pick up a new build, run `npm uninstall @tampere/treds` and install again.
 
 ### Usage
 
