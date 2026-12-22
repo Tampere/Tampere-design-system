@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`Breadcrumbs` wraps between items when the trail doesn't fit.** Labels used to run together and overflow narrow containers. Each separator now stays beside its label ([#208](https://github.com/Tampere/Tampere-design-system/issues/208)).
 - **`Tabs` with `scrollable` scrolls inside a flex item or grid column** instead of overflowing the page. Its scroll buttons also keep their full size ([#214](https://github.com/Tampere/Tampere-design-system/issues/214)).
 - **`Typography` breaks a word that is wider than its container**, so a long Finnish compound no longer overflows a narrow text column. Text that is itself a flex or grid item can still overflow ([#184](https://github.com/Tampere/Tampere-design-system/issues/184)).
+- **TypeScript projects that compile to CommonJS with `moduleResolution: "node16"` can import `@tampere/treds`.** They used to get error TS1479 ([#253](https://github.com/Tampere/Tampere-design-system/issues/253)).
 
 ## [1.0.2] - 2026-12-22
 
