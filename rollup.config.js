@@ -60,7 +60,12 @@ export default [
   },
   {
     input: 'dist/types/src/index.d.ts',
-    output: { file: 'dist/index.d.ts', format: 'es' },
+    output: [
+      { file: 'dist/index.d.ts', format: 'es' },
+      // Same content: under "type": "module", TypeScript only accepts
+      // declarations for `require` from a .d.cts file (#253).
+      { file: 'dist/index.d.cts', format: 'es' },
+    ],
     // Only bare package specifiers are real stylesheets (e.g.
     // '@mantine/core/styles.layer.css'). A relative '.css' specifier is a
     // Vanilla Extract '.css.ts' module whose declarations must be inlined —

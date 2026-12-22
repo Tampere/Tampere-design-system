@@ -81,7 +81,7 @@ Add your GitHub Personal Access Token to your user-level npm config:
 npm install @tampere/treds
 ```
 
-Peer dependencies (`@mantine/core`, `@mantine/dates`, `@mantine/dropzone`, `@fontsource/montserrat`, `@fontsource/open-sans`) are installed automatically with npm v7+. To install specific versions, add them explicitly to the command above.
+npm v7+ installs the peer dependencies automatically. To install specific versions, add them explicitly to the command above; the packages and their supported versions are listed under `peerDependencies` in [`package.json`](package.json).
 
 ### Setup without NPM-package (Not recommended)
 
@@ -99,7 +99,7 @@ Build Tampere Design System as instructed above, then install it inside your pro
 npm install ../Tampere-design-system
 ```
 
-Peer dependencies (`@mantine/core`, `@mantine/dates`, `@mantine/dropzone`, `@fontsource/montserrat`, `@fontsource/open-sans`) are installed automatically with npm v7+. To install specific versions, add them explicitly to the command above.
+npm v7+ installs the peer dependencies automatically. To install specific versions, add them explicitly to the command above; the packages and their supported versions are listed under `peerDependencies` in [`package.json`](package.json).
 
 ### Usage
 
