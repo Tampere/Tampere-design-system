@@ -177,5 +177,37 @@ export const LongLabelBreaksInsideTheWord: Story = {
   play: async ({ canvasElement }) => {
     const container = within(canvasElement).getByTestId('container');
     await expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
+
+    const [link] = within(container).getAllByRole('link');
+    const label = link.getBoundingClientRect();
+    const separator = within(container).getByText('›').getBoundingClientRect();
+    await expect(separator.left).toBeGreaterThanOrEqual(label.right);
+    await expect(Math.round(separator.bottom)).toBe(Math.round(label.bottom));
+  },
+};
+
+// The trail must not give up its words' width to the content beside it.
+export const WordsStayWholeBesideOtherContent: Story = {
+  tags: ['!dev', '!autodocs'],
+  args: {
+    items: [
+      { label: 'Etusivu', href: '/' },
+      { label: 'Kaupunkisuunnittelu', href: '/kaupunkisuunnittelu' },
+      { label: 'Asemakaavat' },
+    ],
+  },
+  render: (args) => (
+    <div style={{ display: 'flex', width: 600 }}>
+      <Breadcrumbs {...args} />
+      <p>{'Asemakaavassa määrätään alueen käytöstä ja rakentamisesta. '.repeat(10)}</p>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const lineHeight = canvas.getAllByText('›')[0].getBoundingClientRect().height;
+
+    for (const item of canvas.getAllByRole('listitem')) {
+      await expect(item.getBoundingClientRect().height).toBeLessThan(lineHeight * 1.5);
+    }
   },
 };

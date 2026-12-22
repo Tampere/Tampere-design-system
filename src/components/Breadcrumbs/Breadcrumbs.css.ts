@@ -13,6 +13,7 @@ const {
 export const mobileWrapper = style({
   alignItems: 'center',
   gap: link.spacing,
+  minWidth: 0,
 });
 
 export const arrowLeftIcon = style({
@@ -34,6 +35,7 @@ export const breadcrumbsList = style({
   display: 'inline-flex',
   flexWrap: 'wrap',
   rowGap: spacing[1],
+  minWidth: 0,
   listStyle: 'none',
 });
 
@@ -41,6 +43,7 @@ export const breadcrumbsList = style({
 export const breadcrumbsListItem = style({
   display: 'flex',
   alignItems: 'flex-end',
+  minWidth: 0,
 });
 
 export const breadcrumbItem = style({
@@ -54,10 +57,12 @@ export const breadcrumbItem = style({
   textDecorationThickness: 'auto',
   textUnderlineOffset: 'auto',
   textUnderlinePosition: 'from-font',
-  display: 'inline-flex',
-  alignItems: 'center',
+  display: 'inline-block',
   color: text.secondary,
-  overflowWrap: 'anywhere',
+  // Not `anywhere`: content beside the trail would squeeze its words into single letters.
+  // `break-word` needs `minWidth: 0` here and on every flex parent up to the `nav`.
+  overflowWrap: 'break-word',
+  minWidth: 0,
 });
 
 export const breadcrumbListItem = style([
