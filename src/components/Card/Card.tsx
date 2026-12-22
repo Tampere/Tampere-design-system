@@ -5,11 +5,13 @@ import { backgroundVariants } from '../Paper/Paper.css';
 import { Typography } from '../Typography';
 import {
   root,
-  rootMediaLeft,
+  mediaLeftContainer,
+  mediaLeftLayout,
   media as mediaClass,
   content,
   contentPaddingVariants,
   textBlock,
+  eyebrow as eyebrowClass,
   inverted as invertedMarker,
 } from './Card.css';
 
@@ -28,13 +30,18 @@ export interface CardProps extends SurfacePrimitiveProps {
    */
   background?: PaperProps['background'];
   /**
-   * Rendered in a fixed 3:2 frame (`top` placement) or a 50/50 column (`left`
-   * placement), cropped with `object-fit: cover` so its own aspect ratio never
-   * distorts to fit — an `<img>`, `<video>`, `<svg>`, `<iframe>`/`<canvas>`
-   * embed, or a wrapped element (e.g. `<picture><img/></picture>`).
+   * Rendered in a fixed 3:2 frame (`top` placement, and `left` when stacked) or a
+   * 50/50 column (`left` placement), cropped with `object-fit: cover` so its own
+   * aspect ratio never distorts to fit — an `<img>`, `<video>`, `<svg>`,
+   * `<iframe>`/`<canvas>` embed, or a wrapped element (e.g.
+   * `<picture><img/></picture>`).
    */
   media?: ReactNode;
-  /** Ignored when `media` is omitted. Default `'top'`. */
+  /**
+   * Ignored when `media` is omitted. Default `'top'`. `'left'` is a 50/50 row when
+   * the Card itself is at least 768px wide, and otherwise stacks like `'top'`. It
+   * fills its container's width, so the container can't be sized by its content.
+   */
   mediaPlacement?: 'top' | 'left';
   title: string;
   /**
@@ -42,7 +49,7 @@ export interface CardProps extends SurfacePrimitiveProps {
    * Card nested under an existing heading, so it doesn't emit a second H2.
    */
   titleOrder?: 2 | 3 | 4 | 5;
-  /** Optional small text above the title. */
+  /** Optional small text shown above the title. Screen readers read it after the title. */
   eyebrow?: string;
   /** Optional slot rendered after the body content. */
   actions?: ReactNode;
@@ -108,6 +115,34 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
       }
     }, [size, mediaPlacement, titleOrder]);
 
+    const isMediaLeft = Boolean(media) && mediaPlacement === 'left';
+
+    const body = (
+      <>
+        {media && <div className={mediaClass}>{media}</div>}
+        <div
+          className={cx(content, contentPaddingVariants[size], inverted && invertedMarker)}
+          data-testid={contentTestId}
+        >
+          <div className={textBlock}>
+            <Typography
+              variant={headingVariant[size]}
+              component={titleOrder ? titleComponent[titleOrder] : undefined}
+            >
+              {title}
+            </Typography>
+            {eyebrow && (
+              <Typography variant="p2" className={eyebrowClass}>
+                {eyebrow}
+              </Typography>
+            )}
+            {children}
+          </div>
+          {actions}
+        </div>
+      </>
+    );
+
     return (
       <Paper
         ref={ref}
@@ -119,25 +154,9 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
         radius="sharp"
         withShadow
         padding="none"
-        className={cx(root, media && mediaPlacement === 'left' && rootMediaLeft, className)}
+        className={cx(root, isMediaLeft && mediaLeftContainer, className)}
       >
-        {media && <div className={mediaClass}>{media}</div>}
-        <div
-          className={cx(content, contentPaddingVariants[size], inverted && invertedMarker)}
-          data-testid={contentTestId}
-        >
-          <div className={textBlock}>
-            {eyebrow && <Typography variant="p2">{eyebrow}</Typography>}
-            <Typography
-              variant={headingVariant[size]}
-              component={titleOrder ? titleComponent[titleOrder] : undefined}
-            >
-              {title}
-            </Typography>
-            {children}
-          </div>
-          {actions}
-        </div>
+        {isMediaLeft ? <div className={mediaLeftLayout}>{body}</div> : body}
       </Paper>
     );
   }

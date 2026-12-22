@@ -68,6 +68,46 @@ export const AccessibleNameIsTitleOnly: Story = {
   },
 };
 
+export const EyebrowAndDescriptionAreTheAccessibleDescription: Story = {
+  // #264: the link's `aria-label` replaces its content, so without a description
+  // a screen reader never gets the eyebrow or the description text.
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link');
+
+    await expect(link).toHaveAccessibleName('Otsikko');
+    await expect(link).toHaveAccessibleDescription('Lisätietoa Kuvaava teksti');
+  },
+};
+
+export const KeepsConsumerAriaDescribedBy: Story = {
+  render: (args) => (
+    <>
+      <Linkbox {...args} aria-describedby="oma-kuvaus" />
+      <p id="oma-kuvaus">Oma kuvaus</p>
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const link = within(canvasElement).getByRole('link');
+
+    await expect(link).toHaveAccessibleDescription('Lisätietoa Kuvaava teksti Oma kuvaus');
+  },
+};
+
+export const EyebrowFollowsTitleInDom: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByRole('heading', { name: 'Otsikko' });
+    const eyebrow = canvas.getByText('Lisätietoa');
+    const description = canvas.getByText('Kuvaava teksti');
+
+    // #266: read after the title, shown above it with the same 8px spacing as before.
+    await expect(title.nextElementSibling).toBe(eyebrow);
+    const titleRect = title.getBoundingClientRect();
+    await expect(titleRect.top - eyebrow.getBoundingClientRect().bottom).toBeCloseTo(8, 0);
+    await expect(description.getBoundingClientRect().top - titleRect.bottom).toBeCloseTo(8, 0);
+  },
+};
+
 export const RespectsConsumerAriaLabelOverride: Story = {
   // Regression: `aria-label` is a valid prop (via `AriaAttributes`) that used
   // to land in the rest-spread and then get silently overwritten by the
@@ -382,6 +422,7 @@ export const WithoutEyebrowOrDescription: Story = {
     await expect(canvas.queryByText('Lisätietoa')).toBeNull();
     await expect(canvas.queryByText('Kuvaava teksti')).toBeNull();
     await expect(canvas.getByRole('link')).toHaveAccessibleName('Otsikko');
+    await expect(canvas.getByRole('link')).not.toHaveAttribute('aria-describedby');
   },
 };
 
@@ -513,7 +554,7 @@ export const WarnsWithInvalidMediaPlacement: Story = {
 };
 
 export const WithMediaLeftAsFlexItemFillsAvailableWidth: Story = {
-  // Regression: `leftMarker`'s `containerType: 'inline-size'` computes the
+  // Regression: `mediaLeftContainer`'s `containerType: 'inline-size'` computes the
   // container's own inline size as though it had no content — without an
   // explicit width, a `left`-placed Linkbox used as a flex item (the common
   // real-world layout: a row of cards) collapsed to 0 width instead of
@@ -539,8 +580,8 @@ export const WithMediaLeftAsFlexItemFillsAvailableWidth: Story = {
 
 export const StretchedByFlexRowFillsFullHeight: Story = {
   // Regression: the inner flex wrapper (`root` in Linkbox.css.ts) had no
-  // explicit height. Card's own `root` sits directly on the stretched
-  // flex/grid item, so it's stretched for free — Linkbox's `root` lives one
+  // explicit height. Outside `left` placement, Card's own `root` sits
+  // directly on the stretched flex/grid item, so it's stretched for free — Linkbox's `root` lives one
   // level *down* on an inner `<div>` that a plain `align-items: stretch`
   // doesn't reach, so it only grew to its content's intrinsic height,
   // leaving bare surface below the media/icon row instead of filling the

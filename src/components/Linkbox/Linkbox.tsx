@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, type AnchorHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useId, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import cx from 'clsx';
 import { Paper, type PaperProps, type SurfacePrimitiveProps } from '../Paper';
 import { Typography } from '../Typography';
@@ -9,12 +9,13 @@ import {
   content as contentClass,
   contentPadding,
   textBlock,
+  eyebrow as eyebrowClass,
   description as descriptionClass,
   iconRow,
   icon as iconClass,
   inverted as invertedMarker,
   link as linkClass,
-  leftMarker,
+  mediaLeftContainer,
 } from './Linkbox.css';
 
 export interface LinkboxProps extends SurfacePrimitiveProps {
@@ -22,7 +23,9 @@ export interface LinkboxProps extends SurfacePrimitiveProps {
   title: string;
   /** Overrides the title's default heading level (3) — e.g. for a Linkbox nested under an existing H2. */
   titleOrder?: 2 | 3 | 4 | 5;
+  /** Small text shown above the title. Read by screen readers as part of the link's description. */
   eyebrow?: string;
+  /** Read by screen readers as part of the link's description. */
   description?: string;
   /**
    * An `<img>`, `<video>`, `<svg>`, `<iframe>`/`<canvas>` embed, or a wrapped
@@ -90,6 +93,15 @@ export const Linkbox = forwardRef<HTMLDivElement, LinkboxProps>(
     // #75's "external links flagged to assistive tech" requirement for that case.
     const baseAccessibleName = props['aria-label'] ?? title;
     const accessibleName = external ? `${baseAccessibleName} ${externalLabel}` : baseAccessibleName;
+    // `aria-label` replaces the link's content for screen readers, so the eyebrow
+    // and description are only announced through `aria-describedby` (#264).
+    const eyebrowId = useId();
+    const descriptionId = useId();
+    const describedBy = cx(
+      eyebrow && eyebrowId,
+      description && descriptionId,
+      props['aria-describedby']
+    );
     const linkTarget = external ? '_blank' : target;
     const linkRel = external ? cx('noopener noreferrer', rel) : rel;
 
@@ -119,9 +131,11 @@ export const Linkbox = forwardRef<HTMLDivElement, LinkboxProps>(
     // that check instead of just widening past it.
     const anchorProps: Pick<AnchorHTMLAttributes<HTMLAnchorElement>, 'href' | 'target' | 'rel'> & {
       'aria-label': string;
+      'aria-describedby'?: string;
     } = {
       href,
       'aria-label': accessibleName,
+      'aria-describedby': describedBy || undefined,
       target: linkTarget,
       rel: linkRel,
     };
@@ -137,7 +151,7 @@ export const Linkbox = forwardRef<HTMLDivElement, LinkboxProps>(
         withShadow={false}
         padding="none"
         className={cx(
-          media && mediaPlacement === 'left' && leftMarker,
+          media && mediaPlacement === 'left' && mediaLeftContainer,
           inverted && invertedMarker,
           linkClass,
           className
@@ -145,8 +159,8 @@ export const Linkbox = forwardRef<HTMLDivElement, LinkboxProps>(
       >
         {/* `root` (the flex row/column layout) lives on this inner wrapper, not
             the outer element above — a `@container` query can't restyle the
-            same element that establishes the container (see `leftMarker` in
-            Linkbox.css.ts), so the container (outer) and the thing whose
+            same element that establishes the container (see `mediaLeftContainer`
+            in Card.css.ts), so the container (outer) and the thing whose
             `flexDirection` it toggles (this wrapper) have to be different
             elements. */}
         <div className={root}>
@@ -159,15 +173,19 @@ export const Linkbox = forwardRef<HTMLDivElement, LinkboxProps>(
               Same technique as Card.tsx's own `content`+`inverted` pairing. */}
           <div className={cx(contentClass, contentPadding, inverted && invertedMarker)}>
             <div className={textBlock}>
-              {eyebrow && <Typography variant="p2">{eyebrow}</Typography>}
               <Typography
                 variant="h3"
                 component={titleOrder ? titleComponent[titleOrder] : undefined}
               >
                 {title}
               </Typography>
+              {eyebrow && (
+                <Typography id={eyebrowId} variant="p2" className={eyebrowClass}>
+                  {eyebrow}
+                </Typography>
+              )}
               {description && (
-                <Typography variant="p1" className={descriptionClass}>
+                <Typography id={descriptionId} variant="p1" className={descriptionClass}>
                   {description}
                 </Typography>
               )}
