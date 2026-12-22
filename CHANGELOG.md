@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **`AppHeader`'s menu closes when keyboard focus leaves it.** It used to stay open and cover the focused element ([#262](https://github.com/Tampere/Tampere-design-system/issues/262)).
+- **Clicking a field or button outside `AppHeader`'s open menu keeps focus on it.** Focus used to jump to the menu button ([#296](https://github.com/Tampere/Tampere-design-system/issues/296)).
 
 ## [1.0.2] - 2026-12-22
 

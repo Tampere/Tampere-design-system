@@ -167,7 +167,14 @@ export function AppHeaderMenu({
     const focusStillInMenu = dropdownRef.current?.contains(document.activeElement) ?? false;
     close();
     if (focusStillInMenu) {
-      requestAnimationFrame(() => triggerRef.current?.focus());
+      requestAnimationFrame(() => {
+        // On an outside click, the browser focuses the clicked element only after
+        // mousedown has closed the menu (#296).
+        const active = document.activeElement;
+        const focusMovedElsewhere =
+          active && active !== document.body && !dropdownRef.current?.contains(active);
+        if (!focusMovedElsewhere) triggerRef.current?.focus();
+      });
     }
   }, [close]);
 

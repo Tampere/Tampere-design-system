@@ -2091,6 +2091,55 @@ export const MenuStaysOpenWhenAFocusableAncestorTakesFocus: StoryObj<typeof AppH
   },
 };
 
+// #296: focus has to stay on the clicked element. Real clicks, since the bug depends on the
+// browser moving focus after mousedown.
+const clickOutside = async (canvasElement: HTMLElement, testId: string) => {
+  const { page, userEvent: realUserEvent } = await import('@vitest/browser/context');
+  const canvas = within(canvasElement);
+
+  await page.viewport(480, 800);
+  const trigger = canvas.getByRole('button', { name: 'Valikko' });
+  const dropdown = await openMenuAndGetDropdown(trigger);
+  within(dropdown).getByRole('link', { name: 'Palvelut' }).focus();
+
+  await realUserEvent.click(canvas.getByTestId(testId));
+  await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+  // Focus returns to the trigger a frame after closing, so give it time to happen.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  return { trigger, clicked: canvas.getByTestId(testId) };
+};
+
+// Above the menu's panel, which would otherwise cover the click target.
+const aboveMenu = { position: 'fixed', top: 0, left: 0, zIndex: 1000 } as const;
+
+export const ClickingAFieldOutsideTheMenuKeepsFocusOnIt: StoryObj<typeof AppHeaderMenu> = {
+  render: () => (
+    <>
+      <MenuBetweenLinks />
+      <input data-testid="outside" aria-label="Hakusana" size={4} style={aboveMenu} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const { clicked } = await clickOutside(canvasElement, 'outside');
+    await expect(clicked).toHaveFocus();
+  },
+};
+
+export const ClickingEmptySpaceOutsideTheMenuReturnsFocusToTheTrigger: StoryObj<
+  typeof AppHeaderMenu
+> = {
+  render: () => (
+    <>
+      <MenuBetweenLinks />
+      <div data-testid="outside" style={{ ...aboveMenu, width: 40, height: 20 }} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const { trigger } = await clickOutside(canvasElement, 'outside');
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 // #263: the search field has to shrink instead of sliding under the menu button.
 export const MultiRowControlsDoNotOverlapAt320: StoryObj<typeof AppHeader> = {
   render: () => (
