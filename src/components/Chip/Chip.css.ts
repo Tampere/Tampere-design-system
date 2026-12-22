@@ -137,6 +137,8 @@ export const tagRoot = style({
   borderRadius: components.chip.cornerRadius,
   paddingInline: components.chip.padding.horizontal,
   gap: components.chip.spacing,
+  // A wrapped label spills out of the fixed-height pill (#156); truncation is #157.
+  whiteSpace: 'nowrap',
   backgroundColor: components.chip.tagFill,
   color: text.primary,
   ...labelFont,
