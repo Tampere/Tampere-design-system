@@ -231,6 +231,8 @@ export function AppHeaderMenu({
       const target = event.target as Node;
       if (dropdownRef.current?.contains(target)) return;
       if (triggerRef.current?.contains(target)) return;
+      // Clicking the panel's padding focuses the nearest focusable ancestor.
+      if (dropdownRef.current && target.contains(dropdownRef.current)) return;
       close();
     }
     document.addEventListener('focusin', handleFocusIn);

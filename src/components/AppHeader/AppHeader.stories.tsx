@@ -2012,6 +2012,8 @@ export const MenuStaysOpenWhenShiftTabReturnsToTheTrigger: StoryObj<typeof AppHe
 
     within(dropdown).getByRole('link', { name: 'Palvelut' }).focus();
     await userEvent.tab({ shift: true });
+    // Gives a wrongly deferred close time to happen.
+    await new Promise((resolve) => setTimeout(resolve, 50));
 
     await expect(trigger).toHaveFocus();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
@@ -2055,12 +2057,36 @@ export const MenuStaysOpenWhenTheWindowLosesFocus: StoryObj<typeof AppHeaderMenu
     const trigger = canvas.getByRole('button', { name: 'Valikko' });
     const dropdown = await openMenuAndGetDropdown(trigger);
 
-    // A test can't switch windows; blur() fires the same focusout, with no relatedTarget.
+    // A test can't switch windows; this fires the same events: focusout with no
+    // relatedTarget, then blur on the window.
     const link = within(dropdown).getByRole('link', { name: 'Palvelut' });
     link.focus();
     link.blur();
+    window.dispatchEvent(new Event('blur'));
     await new Promise((resolve) => requestAnimationFrame(resolve));
 
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+export const MenuStaysOpenWhenAFocusableAncestorTakesFocus: StoryObj<typeof AppHeaderMenu> = {
+  render: () => (
+    <div tabIndex={-1} data-testid="focusable-ancestor">
+      <MenuBetweenLinks />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page, userEvent: realUserEvent } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    // A real click, since only the browser moves focus to the ancestor. The corner is padding.
+    await realUserEvent.click(dropdown, { position: { x: 2, y: 2 } });
+
+    await expect(canvas.getByTestId('focusable-ancestor')).toHaveFocus();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
   },
 };
