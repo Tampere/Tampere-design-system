@@ -1,4 +1,4 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef, MouseEvent } from 'react';
 import cx from 'clsx';
 import { Table as MantineTable, TableCaption } from '@mantine/core';
 import { caption, footer, headerCell, root, tableCell, tableRow } from './Table.css.ts';
@@ -54,7 +54,11 @@ type TableRowSelection =
   | {
       /** Whether this row is currently selected. Controlled — the consumer owns this state. */
       selected: boolean;
-      /** Called with the new selection state when the row is clicked. */
+      /**
+       * Called with the new selection state when the row is clicked outside its interactive content.
+       * This is only a shortcut for mouse users: the row must also have a checkbox or button, named
+       * after the row, that changes the selection itself.
+       */
       onSelectedChange: (selected: boolean) => void;
     }
   // `never` (not `{}` or `Partial<...>`) is required here — either of those
@@ -63,6 +67,20 @@ type TableRowSelection =
   | { selected?: never; onSelectedChange?: never };
 
 export type TableRowProps = ComponentPropsWithoutRef<'tr'> & TableRowSelection;
+
+const interactiveSelector =
+  'a, button, input, select, textarea, label, summary, [contenteditable], [tabindex]:not(td, th)';
+
+function isRowClick(event: MouseEvent<HTMLTableRowElement>) {
+  const row = event.currentTarget;
+  // Not `instanceof Element`: it is false for a table rendered into another window.
+  const target = event.target as Element;
+  // React also bubbles clicks from portals (a menu opened in the row), which the row doesn't contain.
+  if (!row.contains(target)) return false;
+  const interactive = target.closest(interactiveSelector);
+  // The nearest match can be the row itself, or something around the table.
+  return !interactive || interactive.contains(row);
+}
 
 export function TableRow({
   children,
@@ -79,7 +97,7 @@ export function TableRow({
       aria-selected={selected ?? ariaSelected}
       onClick={(e) => {
         onClick?.(e);
-        onSelectedChange?.(!selected);
+        if (isRowClick(e)) onSelectedChange?.(!selected);
       }}
       className={cx([tableRow, selected && 'selected', className])}
     >
