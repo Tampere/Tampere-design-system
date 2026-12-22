@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import { Typography } from './Typography';
 
 const variants = ['h1', 'h2', 'h3', 'h4', 'h5', 'subheader', 'p1', 'p2', 'caption'] as const;
@@ -54,4 +55,24 @@ export const P2: Story = {
 
 export const Caption: Story = {
   args: { variant: 'caption', children: 'Caption text example' },
+};
+
+// #184: long Finnish compounds are wider than a phone's content column.
+export const LongWordsStayInsideTheContainer: Story = {
+  tags: ['!dev', '!autodocs'],
+  render: () => (
+    <div style={{ width: 160 }}>
+      {variants.map((variant) => (
+        <Typography key={variant} variant={variant} data-testid={variant}>
+          Saavutettavuusselosteluonnos
+        </Typography>
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    for (const variant of variants) {
+      const text = canvas.getByTestId(variant);
+      await expect(text.scrollWidth).toBeLessThanOrEqual(text.clientWidth);
+    }
+  },
 };

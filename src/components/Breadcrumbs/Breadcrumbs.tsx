@@ -8,6 +8,7 @@ import {
   breadcrumbListItem,
   breadcrumbs,
   breadcrumbsList,
+  breadcrumbsListItem,
   mobileWrapper,
   separator,
 } from './Breadcrumbs.css.ts';
@@ -64,7 +65,7 @@ export function Breadcrumbs({ items, ariaLabel, className, isMobile }: Props) {
           const isCurrentPage = idx === displayedItems.length - 1;
 
           return (
-            <li key={item.label}>
+            <li key={item.label} className={breadcrumbsListItem}>
               {isCurrentPage ? (
                 <span className={breadcrumbListItem} aria-current="page">
                   {item.label}

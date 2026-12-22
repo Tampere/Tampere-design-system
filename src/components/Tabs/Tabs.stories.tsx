@@ -380,29 +380,35 @@ export const CenteredGroupDoesNotDriftOnSelection: Story = {
 
 // ── Scroll behaviour ──────────────────────────────────────────────────────────
 
-function ScrollableTabs({ align }: { align?: 'left' | 'center' | 'right' }) {
+function EightTabs({ align }: { align?: 'left' | 'center' | 'right' }) {
+  return (
+    <Tabs
+      defaultValue="tab-1"
+      align={align}
+      scrollable
+      scrollLeftLabel="Vieritä vasemmalle"
+      scrollRightLabel="Vieritä oikealle"
+    >
+      <TabsList>
+        {Array.from({ length: 8 }, (_, index) => (
+          <TabsTab key={index} value={`tab-${index + 1}`}>
+            {`Välilehti ${index + 1}`}
+          </TabsTab>
+        ))}
+      </TabsList>
+      {Array.from({ length: 8 }, (_, index) => (
+        <TabsPanel key={index} value={`tab-${index + 1}`}>
+          Sisältö {index + 1}
+        </TabsPanel>
+      ))}
+    </Tabs>
+  );
+}
+
+function ScrollableTabs(props: { align?: 'left' | 'center' | 'right' }) {
   return (
     <div style={{ maxWidth: 280 }}>
-      <Tabs
-        defaultValue="tab-1"
-        align={align}
-        scrollable
-        scrollLeftLabel="Vieritä vasemmalle"
-        scrollRightLabel="Vieritä oikealle"
-      >
-        <TabsList>
-          {Array.from({ length: 8 }, (_, index) => (
-            <TabsTab key={index} value={`tab-${index + 1}`}>
-              {`Välilehti ${index + 1}`}
-            </TabsTab>
-          ))}
-        </TabsList>
-        {Array.from({ length: 8 }, (_, index) => (
-          <TabsPanel key={index} value={`tab-${index + 1}`}>
-            Sisältö {index + 1}
-          </TabsPanel>
-        ))}
-      </Tabs>
+      <EightTabs {...props} />
     </div>
   );
 }
@@ -529,5 +535,30 @@ export const TabsListForwardsAriaLabel: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole('tablist', { name: 'Aikataulut' })).toBeInTheDocument();
+  },
+};
+
+// #214: flex items and `1fr` columns default to `min-width: auto`, i.e. the whole tab list.
+export const ScrollableStripScrollsInFlexAndGridParents: Story = {
+  render: () => (
+    <div style={{ width: 288 }}>
+      <div style={{ display: 'flex' }} data-testid="flex">
+        <EightTabs />
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr' }} data-testid="grid">
+        <EightTabs />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const id of ['flex', 'grid']) {
+      const parent = canvas.getByTestId(id);
+      await expect(parent.scrollWidth).toBeLessThanOrEqual(parent.clientWidth);
+      await waitFor(() =>
+        expect(within(parent).getByRole('button', { name: 'Vieritä oikealle' })).toBeEnabled()
+      );
+    }
   },
 };

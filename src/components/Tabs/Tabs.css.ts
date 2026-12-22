@@ -25,6 +25,11 @@ const tabFont = {
 // left/right are cut whenever the focused tab sits at either scroll extreme.
 const focusRingInset = `calc(${strokeWeight} * 1.5)`;
 
+// A flex item or `1fr` grid column would otherwise grow to the full tab list (#214).
+export const scrollableRoot = style({
+  minWidth: 0,
+});
+
 // ::before spans the full track (not `list`, which is only as wide as the
 // tabs). `position: absolute` lifts it out of normal flow, so it would
 // otherwise paint *above* the tabs' own border-bottom regardless of DOM
@@ -97,6 +102,8 @@ export const list = style({
 });
 
 export const scrollButton = style({
+  // Shrunk, the button is narrower than its icon, which then overflows the row.
+  flexShrink: 0,
   selectors: {
     '&:disabled': {
       cursor: 'not-allowed !important',
