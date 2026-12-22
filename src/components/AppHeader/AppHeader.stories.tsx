@@ -1963,6 +1963,218 @@ export const MenuPanelIsReachableByTabFromTrigger: StoryObj<typeof AppHeaderMenu
   },
 };
 
+function MenuBetweenLinks({ triggerVariant }: { triggerVariant?: 'labeledIcon' | 'button' }) {
+  return (
+    <>
+      <a href="#ennen">Ennen valikkoa</a>
+      <AppHeaderMenu
+        items={navigation}
+        navAriaLabel="Päänavigaatio"
+        menuButtonLabel="Valikko"
+        languagesAriaLabel="Kieli"
+        triggerVariant={triggerVariant}
+      />
+      <a href="#sisalto">Sivun sisältö</a>
+    </>
+  );
+}
+
+// #262: a menu left open covers the element that has just received focus.
+export const MenuClosesWhenTabLeavesThePanel: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    within(dropdown).getByRole('link', { name: 'Yhteystiedot' }).focus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.tab();
+
+    await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+    await waitFor(() => expect(dropdown.isConnected).toBe(false));
+    await expect(canvas.getByRole('link', { name: 'Sivun sisältö' })).toHaveFocus();
+  },
+};
+
+export const MenuStaysOpenWhenShiftTabReturnsToTheTrigger: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    within(dropdown).getByRole('link', { name: 'Palvelut' }).focus();
+    await userEvent.tab({ shift: true });
+    // Gives a wrongly deferred close time to happen.
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    await expect(trigger).toHaveFocus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+const shiftTabFromTriggerClosesMenu: StoryObj<typeof AppHeaderMenu>['play'] = async ({
+  canvasElement,
+}) => {
+  const { page } = await import('@vitest/browser/context');
+  const canvas = within(canvasElement);
+
+  await page.viewport(480, 800);
+  const trigger = canvas.getByRole('button', { name: 'Valikko' });
+  await openMenuAndGetDropdown(trigger);
+
+  trigger.focus();
+  await userEvent.tab({ shift: true });
+
+  await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+  await expect(canvas.getByRole('link', { name: 'Ennen valikkoa' })).toHaveFocus();
+};
+
+export const MenuClosesWhenShiftTabLeavesTheTrigger: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: shiftTabFromTriggerClosesMenu,
+};
+
+export const MenuClosesWhenShiftTabLeavesTheMultiRowTrigger: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks triggerVariant="button" />,
+  play: shiftTabFromTriggerClosesMenu,
+};
+
+export const MenuStaysOpenWhenTheWindowLosesFocus: StoryObj<typeof AppHeaderMenu> = {
+  render: () => <MenuBetweenLinks />,
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    // A test can't switch windows; this fires the same events: focusout with no
+    // relatedTarget, then blur on the window.
+    const link = within(dropdown).getByRole('link', { name: 'Palvelut' });
+    link.focus();
+    link.blur();
+    window.dispatchEvent(new Event('blur'));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+export const MenuStaysOpenWhenAFocusableAncestorTakesFocus: StoryObj<typeof AppHeaderMenu> = {
+  render: () => (
+    <div tabIndex={-1} data-testid="focusable-ancestor">
+      <MenuBetweenLinks />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page, userEvent: realUserEvent } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(480, 800);
+    const trigger = canvas.getByRole('button', { name: 'Valikko' });
+    const dropdown = await openMenuAndGetDropdown(trigger);
+
+    // A real click, since only the browser moves focus to the ancestor. The corner is padding.
+    await realUserEvent.click(dropdown, { position: { x: 2, y: 2 } });
+
+    await expect(canvas.getByTestId('focusable-ancestor')).toHaveFocus();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+// #296: focus has to stay on the clicked element. Real clicks, since the bug depends on the
+// browser moving focus after mousedown.
+const clickOutside = async (canvasElement: HTMLElement, testId: string) => {
+  const { page, userEvent: realUserEvent } = await import('@vitest/browser/context');
+  const canvas = within(canvasElement);
+
+  await page.viewport(480, 800);
+  const trigger = canvas.getByRole('button', { name: 'Valikko' });
+  const dropdown = await openMenuAndGetDropdown(trigger);
+  within(dropdown).getByRole('link', { name: 'Palvelut' }).focus();
+
+  await realUserEvent.click(canvas.getByTestId(testId));
+  await waitFor(() => expect(trigger).toHaveAttribute('aria-expanded', 'false'));
+  // Focus returns to the trigger a frame after closing, so give it time to happen.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  return { trigger, clicked: canvas.getByTestId(testId) };
+};
+
+// Above the menu's panel, which would otherwise cover the click target.
+const aboveMenu = { position: 'fixed', top: 0, left: 0, zIndex: 1000 } as const;
+
+export const ClickingAFieldOutsideTheMenuKeepsFocusOnIt: StoryObj<typeof AppHeaderMenu> = {
+  render: () => (
+    <>
+      <MenuBetweenLinks />
+      <input data-testid="outside" aria-label="Hakusana" size={4} style={aboveMenu} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const { clicked } = await clickOutside(canvasElement, 'outside');
+    await expect(clicked).toHaveFocus();
+  },
+};
+
+export const ClickingEmptySpaceOutsideTheMenuReturnsFocusToTheTrigger: StoryObj<
+  typeof AppHeaderMenu
+> = {
+  render: () => (
+    <>
+      <MenuBetweenLinks />
+      <div data-testid="outside" style={{ ...aboveMenu, width: 40, height: 20 }} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const { trigger } = await clickOutside(canvasElement, 'outside');
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+// #263: the search field has to shrink instead of sliding under the menu button.
+export const MultiRowControlsDoNotOverlapAt320: StoryObj<typeof AppHeader> = {
+  render: () => (
+    // Cancels the preview's own margin, so the header spans the viewport as in real use.
+    <div style={{ position: 'absolute', insetInline: 0, top: 0 }}>
+      <AppHeader
+        layout="multi-row"
+        siteName="Sivuston nimi"
+        homeHref="/"
+        navigation={navigation}
+        navAriaLabel="Päänavigaatio"
+        secondaryNavigation={secondaryNavigation}
+        languages={languages}
+        currentLanguage="fi"
+        search={<AppHeaderSearchField />}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const canvas = within(canvasElement);
+
+    await page.viewport(320, 640);
+    await waitFor(() => expect(canvas.getByRole('banner').getBoundingClientRect().width).toBe(320));
+
+    const input = canvas.getByRole('combobox', { name: 'Etsi' }).getBoundingClientRect();
+    const search = canvas.getByRole('button', { name: 'Hae' }).getBoundingClientRect();
+    const menu = canvas.getByRole('button', { name: 'Valikko' }).getBoundingClientRect();
+
+    await expect(input.right).toBeLessThanOrEqual(search.left);
+    await expect(search.right).toBeLessThanOrEqual(menu.left);
+    await expect(menu.right).toBeLessThanOrEqual(320);
+  },
+};
+
 export const MultipleInlineActionsShareOneRow: StoryObj<typeof AppHeader> = {
   // Every other story passes a single action, which is why a block-level
   // wrapper went unnoticed: with two, they stack with no gap — and the

@@ -167,7 +167,14 @@ export function AppHeaderMenu({
     const focusStillInMenu = dropdownRef.current?.contains(document.activeElement) ?? false;
     close();
     if (focusStillInMenu) {
-      requestAnimationFrame(() => triggerRef.current?.focus());
+      requestAnimationFrame(() => {
+        // On an outside click, the browser focuses the clicked element only after
+        // mousedown has closed the menu (#296).
+        const active = document.activeElement;
+        const focusMovedElsewhere =
+          active && active !== document.body && !dropdownRef.current?.contains(active);
+        if (!focusMovedElsewhere) triggerRef.current?.focus();
+      });
     }
   }, [close]);
 
@@ -222,6 +229,22 @@ export function AppHeaderMenu({
       document.removeEventListener('touchstart', handlePointerDown);
     };
   }, [opened, handleClose]);
+
+  // An open menu would cover the element focus moves to (#262). `focusin` rather than
+  // `focusout`, which also fires when the browser tab or window loses focus.
+  useEffect(() => {
+    if (!opened) return;
+    function handleFocusIn(event: FocusEvent) {
+      const target = event.target as Node;
+      if (dropdownRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      // Clicking the panel's padding focuses the nearest focusable ancestor.
+      if (dropdownRef.current && target.contains(dropdownRef.current)) return;
+      close();
+    }
+    document.addEventListener('focusin', handleFocusIn);
+    return () => document.removeEventListener('focusin', handleFocusIn);
+  }, [opened, close]);
 
   return (
     <Popover
