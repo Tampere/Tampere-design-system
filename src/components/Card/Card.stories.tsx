@@ -144,7 +144,17 @@ export const WithEyebrow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByText('Lisätietoa')).not.toBeNull();
+    const title = canvas.getByRole('heading', { name: 'Otsikko' });
+    const eyebrow = canvas.getByText('Lisätietoa');
+
+    // #266: a heading comes before the text that belongs to it, only CSS puts the eyebrow on top.
+    await expect(title.nextElementSibling).toBe(eyebrow);
+    const gap = title.getBoundingClientRect().top - eyebrow.getBoundingClientRect().bottom;
+    await expect(gap).toBeCloseTo(8, 0);
+    const bodyGap =
+      canvas.getByText('Kuvaava teksti').getBoundingClientRect().top -
+      title.getBoundingClientRect().bottom;
+    await expect(bodyGap).toBeCloseTo(8, 0);
   },
 };
 
@@ -226,13 +236,119 @@ export const WithMediaLeft: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(getComputedStyle(canvas.getByTestId('card')).flexDirection).toBe('row');
+    const mediaRect = canvas.getByRole('img').getBoundingClientRect();
+    const contentRect = canvas.getByTestId('card-content').getBoundingClientRect();
+    await expect(contentRect.left).toBeCloseTo(mediaRect.right, 0);
+    await expect(contentRect.top).toBeCloseTo(mediaRect.top, 0);
+  },
+};
+
+export const WithMediaLeftCollapsesToStackedBelowMdBreakpoint: Story = {
+  render: (args) => (
+    <div style={{ width: 480 }}>
+      <Card {...args} />
+    </div>
+  ),
+  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const cardRect = canvas.getByTestId('card').getBoundingClientRect();
+    const mediaRect = canvas.getByRole('img').getBoundingClientRect();
+    const contentRect = canvas.getByTestId('card-content').getBoundingClientRect();
+
+    await expect(contentRect.top).toBeCloseTo(mediaRect.bottom, 0);
+    await expect(contentRect.width).toBeCloseTo(cardRect.width, 0);
+    await expect(mediaRect.width / mediaRect.height).toBeCloseTo(1.5, 1);
+    await expect(cardRect.bottom).toBeCloseTo(contentRect.bottom, 0);
+  },
+};
+
+export const WithMediaLeftAsFlexItemFillsAvailableWidth: Story = {
+  // Without an explicit width, inline-size containment collapses a flex item to 0 width.
+  render: (args) => (
+    <div style={{ display: 'flex', width: 1200 }}>
+      <Card {...args} />
+    </div>
+  ),
+  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByTestId('card').getBoundingClientRect().width).toBeCloseTo(1200, 0);
+  },
+};
+
+export const WithMediaLeftFillsStretchedHeight: Story = {
+  // The inner wrapper must fill the card both when a row stretches it and when it has a min-height.
+  render: (args) => (
+    <>
+      <div style={{ display: 'flex', width: 1200 }}>
+        <Card {...args} data-testid="stretched" />
+        <div style={{ height: 600, width: 1 }} />
+      </div>
+      <style>{'.tall-card { min-height: 600px; }'}</style>
+      <div style={{ width: 1200 }}>
+        <Card {...args} className="tall-card" data-testid="min-height" />
+      </div>
+    </>
+  ),
+  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const testId of ['stretched', 'min-height']) {
+      const card = canvas.getByTestId(testId);
+      const mediaRect = within(card).getByRole('img').getBoundingClientRect();
+      await expect(mediaRect.height).toBeCloseTo(600, 0);
+      await expect(mediaRect.bottom).toBeCloseTo(card.getBoundingClientRect().bottom, 0);
+    }
+  },
+};
+
+export const WithMediaLeftShrinksToLimitedHeight: Story = {
+  // The image's natural height must not push the content out of a Card with a set height,
+  // neither as a row nor when stacked.
+  render: (args) => (
+    <>
+      <style>{'.short-card { height: 300px; }'}</style>
+      {[1200, 480].map((width) => (
+        <div key={width} style={{ width }}>
+          <Card {...args} className="short-card" data-testid={`card-${width}`} />
+        </div>
+      ))}
+    </>
+  ),
+  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const testId of ['card-1200', 'card-480']) {
+      const cardRect = canvas.getByTestId(testId).getBoundingClientRect();
+      const contentRect = canvas.getByTestId(`${testId}-content`).getBoundingClientRect();
+      await expect(cardRect.height).toBeCloseTo(300, 0);
+      await expect(contentRect.bottom).toBeCloseTo(cardRect.bottom, 0);
+    }
+  },
+};
+
+export const WithMediaLeftKeepsMarginInsideContainer: Story = {
+  render: (args) => (
+    <div style={{ width: 1200 }}>
+      <style>{'.margin-card { margin: 16px; }'}</style>
+      <Card {...args} className="margin-card" />
+    </div>
+  ),
+  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByTestId('card').getBoundingClientRect().width).toBeCloseTo(1168, 0);
   },
 };
 
 export const WithMediaLeftSplitsWidthEvenly: Story = {
   render: (args) => (
-    <div style={{ width: 640 }}>
+    <div style={{ width: 1000 }}>
       <Card {...args} />
     </div>
   ),

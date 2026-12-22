@@ -3,6 +3,7 @@ import { vars } from '../../theme';
 import { typography } from '../Typography/Typography.css';
 import { link } from '../TextLink/TextLink.css';
 import { paddingVariants } from '../Paper/Paper.css';
+import { containerQueryBreakpoint } from '../../theme/tokens/breakpoint';
 
 const {
   theme: {
@@ -14,7 +15,23 @@ const {
 
 export const root = style({ display: 'flex', flexDirection: 'column' });
 
-export const rootMediaLeft = style({ flexDirection: 'row' });
+// On the outer element for `left` placement, which becomes a row only when the
+// component itself is wide enough. A container query can't restyle the element
+// that establishes the container, so the row/column layout is a separate `root`
+// element inside this one.
+//
+// Inline-size containment sizes the element as if it were empty: without an
+// explicit width it collapses to 0 as a flex item. `100%` is the fallback, as it
+// ignores the element's own margins and overflows the parent by their width.
+export const mediaLeftContainer = style({
+  containerType: 'inline-size',
+  width: ['100%', '-webkit-fill-available', 'stretch'],
+});
+
+// Card's inner layout element for `left` placement. Growing in the outer flex
+// column, rather than `height: 100%`, also fills a Card that has a `min-height`.
+// Shrinking (with `minHeight: 0`) crops the media in a Card with a limited height.
+export const mediaLeftLayout = style([root, { flex: '1 1 auto', minHeight: 0 }]);
 
 // `minWidth`/`minHeight: 0` let the wrapper shrink below its content's intrinsic
 // size instead of overflowing (needed in the `left` row layout, where `media` is
@@ -75,17 +92,32 @@ export const content = style({
 // distributed. `flex: 0 0 50%` sidesteps that: each side's final width is the
 // fixed value itself, not a computed target, so the split is exact regardless
 // of either side's padding.
-globalStyle(`${rootMediaLeft} > ${media}`, {
-  aspectRatio: 'auto',
-  flex: `0 0 ${card.mediaSplit}`,
+//
+// Child combinators keep these off a Card or Linkbox nested in the media slot.
+const wideEnoughForRowSplit = `(min-width: ${containerQueryBreakpoint.md})`;
+const mediaLeftRoot = `${mediaLeftContainer} > ${root}`;
+
+globalStyle(mediaLeftRoot, {
+  '@container': { [wideEnoughForRowSplit]: { flexDirection: 'row' } },
 });
-globalStyle(`${rootMediaLeft} > ${content}`, { flex: `0 0 ${card.mediaSplit}` });
+globalStyle(`${mediaLeftRoot} > ${media}`, {
+  '@container': {
+    [wideEnoughForRowSplit]: { aspectRatio: 'auto', flex: `0 0 ${card.mediaSplit}` },
+  },
+});
+globalStyle(`${mediaLeftRoot} > ${content}`, {
+  '@container': { [wideEnoughForRowSplit]: { flex: `0 0 ${card.mediaSplit}` } },
+});
 
 export const textBlock = style({
   display: 'flex',
   flexDirection: 'column',
   gap: card.textContentSpacing,
 });
+
+// The eyebrow follows the title in the DOM, so that a screen reader user who jumps
+// to the heading reads it next (#266). It is plain text, so no focus order changes.
+export const eyebrow = style({ order: -1 });
 
 // Marker class, toggled on `content` when Card derives `inverted` (see
 // `Card.tsx`) — no rule of its own, just a hook for the `globalStyle`
