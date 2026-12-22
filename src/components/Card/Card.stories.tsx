@@ -165,7 +165,7 @@ export const WithMediaTop: Story = {
   // stretching to Storybook's full canvas width, matching how Card is
   // actually placed (a grid cell/column), not a bug in the ratio itself.
   render: (args) => (
-    <div style={{ width: 600 }}>
+    <div style={{ maxWidth: 600 }}>
       <Card {...args} />
     </div>
   ),
@@ -222,10 +222,10 @@ export const MediaDoesNotOverflowCard: Story = {
 
 export const WithMediaLeft: Story = {
   tags: docExample,
-  // Same rationale as `WithMediaTop` — a realistic row width instead of
+  // Same rationale as `WithMediaTop` — a realistic maximum width instead of
   // Storybook's full canvas width.
   render: (args) => (
-    <div style={{ width: 1200 }}>
+    <div style={{ maxWidth: 1200 }}>
       <Card {...args} />
     </div>
   ),
@@ -233,6 +233,18 @@ export const WithMediaLeft: Story = {
     media: <img alt="" src={sizedMediaImage} />,
     mediaPlacement: 'left',
   },
+};
+
+export const WithMediaLeftIsSideBySideWhenWide: Story = {
+  tags: ['!dev', '!autodocs'],
+  // A fixed width: the split follows the Card's own width, so `WithMediaLeft` stacks on a
+  // narrow screen.
+  render: (args) => (
+    <div style={{ width: 1200 }}>
+      <Card {...args} />
+    </div>
+  ),
+  args: WithMediaLeft.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 

@@ -21,9 +21,9 @@ const meta = {
     onChange: { action: 'changed' },
   },
   args: {
-    inputLabel: 'Select',
+    inputLabel: 'Valitse palvelu',
     placeholder: '',
-    options: ['Option 1', 'Option 2'],
+    options: ['Vaihtoehto 1', 'Vaihtoehto 2'],
     required: false,
     error: '',
     disabled: false,
@@ -308,10 +308,10 @@ export const CustomButtonLabels: Story = {
 // #191: clearing unmounts the focused clear button; focus must land on the input, not <body>.
 export const ClearReturnsFocus: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
 
     await userEvent.click(input);
     await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
@@ -331,10 +331,10 @@ export const ClearReturnsFocus: Story = {
 // #194: the input follows the ARIA combobox pattern.
 export const ComboboxAttributes: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
 
     await expect(input).toHaveAttribute('aria-autocomplete', 'list');
     await expect(input).toHaveAttribute('aria-expanded', 'false');
@@ -357,13 +357,13 @@ export const ChevronKeyboardFlow: Story = {
   render: (args) => (
     <>
       <Select {...args} />
-      <button type="button">Next</button>
+      <button type="button">Seuraava</button>
     </>
   ),
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
 
     await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
     await expect(screen.getByRole('listbox')).toBeInTheDocument();
@@ -380,7 +380,7 @@ export const ChevronKeyboardFlow: Story = {
     await userEvent.tab();
     await expect(canvas.getByRole('button', { name: 'Tyhjennä valinta' })).toHaveFocus();
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Next' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Seuraava' })).toHaveFocus();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Näytä vaihtoehdot' }));
     await expect(screen.getByRole('listbox')).toBeInTheDocument();
@@ -395,13 +395,13 @@ export const ClosesWhenFocusLeaves: Story = {
   render: (args) => (
     <>
       <Select {...args} />
-      <button type="button">Next</button>
+      <button type="button">Seuraava</button>
     </>
   ),
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
 
     input.focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -413,7 +413,7 @@ export const ClosesWhenFocusLeaves: Story = {
     await expect(input).toHaveAttribute('aria-expanded', 'true');
 
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Next' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Seuraava' })).toHaveFocus();
     await expect(input).toHaveAttribute('aria-expanded', 'false');
     await expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   },
@@ -422,10 +422,10 @@ export const ClosesWhenFocusLeaves: Story = {
 // #270: "no results" is announced from a live region outside the listbox, and only once.
 export const NoResultsAnnounced: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts, noResultsMessage: 'Ei hakutuloksia' },
+  args: { inputLabel: 'Kaupunginosa', options: districts, noResultsMessage: 'Ei hakutuloksia' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
     const status = canvas.getByRole('status');
 
     await expect(status).toHaveTextContent('');
@@ -448,7 +448,7 @@ export const NoResultsAnnounced: Story = {
 // a narrow container.
 export const NarrowContainer: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   render: (args) => (
     <div style={{ width: 288 }} data-testid="column">
       <Select {...args} />
@@ -456,7 +456,7 @@ export const NarrowContainer: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
     const columnWidth = canvas.getByTestId('column').getBoundingClientRect().width;
 
     await expect(input.getBoundingClientRect().width).toBe(columnWidth);
@@ -469,10 +469,10 @@ export const NarrowContainer: Story = {
 // #244: with clear + chevron shown, the text stops horizontalSpacing short of the clear button.
 export const TwoIconPadding: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
     await userEvent.click(input);
     await userEvent.click(screen.getByRole('option', { name: 'Kaleva' }));
     input.blur(); // measure at the resting border width, not the thicker focus border
@@ -494,7 +494,7 @@ export const TwoIconPadding: Story = {
 // must be reserved before it shows, or the field jumps.
 export const WidthStaysWhenClearButtonAppears: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   render: (args) => (
     <div style={{ display: 'flex' }}>
       <Select {...args} />
@@ -503,7 +503,7 @@ export const WidthStaysWhenClearButtonAppears: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await document.fonts.ready;
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
     const emptyWidth = input.getBoundingClientRect().width;
 
     await userEvent.click(input);
@@ -517,16 +517,16 @@ export const WidthStaysWhenClearButtonAppears: Story = {
 // app changes it.
 export const ControlledValue: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'District', options: districts },
+  args: { inputLabel: 'Kaupunginosa', options: districts },
   render: function Render(args) {
     const [value, setValue] = useState('Kaleva');
     return (
       <>
         <button type="button" onClick={() => setValue('Tesoma')}>
-          Set
+          Aseta
         </button>
         <button type="button" onClick={() => setValue('')}>
-          Reset
+          Palauta
         </button>
         <Select {...args} value={value} onChange={setValue} />
       </>
@@ -534,7 +534,7 @@ export const ControlledValue: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const input = canvas.getByRole('combobox', { name: 'District' });
+    const input = canvas.getByRole('combobox', { name: 'Kaupunginosa' });
 
     const expectSelected = async (label: string) => {
       await expect(input).toHaveValue(label);
@@ -551,9 +551,9 @@ export const ControlledValue: Story = {
     await expectSelected('Kaleva');
     await userEvent.click(screen.getByRole('option', { name: 'Hervanta' }));
     await expectSelected('Hervanta');
-    await userEvent.click(canvas.getByRole('button', { name: 'Set' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Aseta' }));
     await expectSelected('Tesoma');
-    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Palauta' }));
     await expectSelected('');
   },
 };

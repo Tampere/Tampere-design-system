@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { Box } from '@mantine/core';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { within, userEvent, fireEvent } from '@storybook/testing-library';
 import { expect } from 'storybook/test';
@@ -421,9 +422,9 @@ export const ResponsiveLayout: Story = {
   parameters: { layout: 'fullscreen' },
   decorators: [
     (Story) => (
-      <div style={{ margin: '-3rem' }}>
+      <Box m={{ base: 0, xs: '-3rem' }}>
         <Story />
-      </div>
+      </Box>
     ),
   ],
   render: () => <Footer {...legal} columns={exampleColumns} socialLinks={socials} />,

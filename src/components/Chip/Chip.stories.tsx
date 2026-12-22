@@ -17,7 +17,7 @@ const meta = {
   // Satisfies the filter-role branch of the union so `args` isn't required
   // again on every individual story below (each overrides via its own
   // `render`, ignoring these defaults entirely).
-  args: { checked: false, onChange: () => {}, children: 'Chip' },
+  args: { checked: false, onChange: () => {}, children: 'Suodatin' },
 } satisfies Meta<typeof Chip>;
 
 export default meta;
@@ -189,12 +189,12 @@ export const FilterChipShowsCheckmarkWhenSelected: Story = {
     <div style={{ display: 'flex', gap: 16 }}>
       <div data-testid="unselected-wrapper">
         <Chip checked={false} onChange={() => {}}>
-          Unselected
+          Ei valittu
         </Chip>
       </div>
       <div data-testid="selected-wrapper">
         <Chip checked onChange={() => {}}>
-          Selected
+          Valittu
         </Chip>
       </div>
     </div>

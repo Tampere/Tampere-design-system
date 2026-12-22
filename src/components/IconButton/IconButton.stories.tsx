@@ -20,7 +20,7 @@ const meta = {
     variant: 'default',
     size: 'md',
     disabled: false,
-    'aria-label': 'Search',
+    'aria-label': 'Hae',
   },
   component: IconButton,
 } satisfies Meta<typeof IconButton>;
@@ -38,7 +38,9 @@ export const Default: Story = {
 
 export const Inverted: Story = {
   render: (args) => (
-    <Box style={{ backgroundColor: vars.brand.blue.mainDark, width: 'fit-content' }}>
+    <Box
+      style={{ backgroundColor: vars.brand.blue.mainDark, width: 'fit-content', padding: '1rem' }}
+    >
       <IconButton size="md" {...args} variant="inverted">
         <SearchIcon fill="white" />
       </IconButton>
@@ -54,7 +56,7 @@ export const Disabled: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Search' });
+    const button = canvas.getByRole('button', { name: 'Hae' });
     await expect(button).toBeInTheDocument();
     const path = button.querySelector('path') as SVGPathElement;
     await expect(path).toBeTruthy();
@@ -259,7 +261,7 @@ export const InvertedAsAnchorHasWhiteIconColour: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole('link', { name: 'Search' });
+    const link = canvas.getByRole('link', { name: 'Hae' });
     await expect(getComputedStyle(link).color).toBe('rgb(255, 255, 255)');
   },
 };

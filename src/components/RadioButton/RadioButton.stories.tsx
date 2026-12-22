@@ -15,7 +15,7 @@ const meta: Meta<typeof RadioButton> = {
     onChange: { action: 'changed' },
   },
   args: {
-    label: 'Label',
+    label: 'Vaihtoehto',
     checked: false,
     disabled: false,
     error: false,
@@ -38,7 +38,7 @@ const isShownChecked = (radio: HTMLElement) =>
   visibleIcon(radio)?.getAttribute('class')?.includes('iconChecked') ?? false;
 
 export const Primary: Story = {
-  args: { label: 'Option 1' },
+  args: { label: 'Vaihtoehto 1' },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -54,7 +54,7 @@ export const Primary: Story = {
 };
 
 export const Checked: Story = {
-  args: { label: 'Selected option', checked: true },
+  args: { label: 'Valittu vaihtoehto', checked: true },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -69,12 +69,12 @@ export const Checked: Story = {
 };
 
 export const Disabled: Story = {
-  args: { label: 'Disabled option', disabled: true },
+  args: { label: 'Vaihtoehto pois käytöstä', disabled: true },
   render: (args) => <RadioButton {...args} />,
 };
 
 export const Error: Story = {
-  args: { label: 'Option with error', error: true },
+  args: { label: 'Virheellinen vaihtoehto', error: true },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -97,30 +97,25 @@ export const Error: Story = {
 
 export const RadioGroup: Story = {
   render: () => {
-    const [selected, setSelected] = useState('option1');
+    const [selected, setSelected] = useState('phone');
 
     return (
-      <fieldset
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1rem',
-          border: 'none',
-          padding: 0,
-        }}
-      >
-        <label>Radio button group</label>
-        {['option1', 'option2', 'option3'].map((value, i) => (
+      <Fieldset legend="Yhteydenottotapa">
+        {[
+          { value: 'phone', label: 'Puhelin' },
+          { value: 'email', label: 'Sähköposti' },
+          { value: 'sms', label: 'Tekstiviesti' },
+        ].map(({ value, label }) => (
           <RadioButton
             key={value}
             name="radio-group"
-            label={`Option ${i + 1}`}
+            label={label}
             checked={selected === value}
             onChange={() => setSelected(value)}
           />
         ))}
-        <RadioButton name="radio-group" label="Disabled option" disabled checked={false} />
-      </fieldset>
+        <RadioButton name="radio-group" label="Kirje" disabled checked={false} />
+      </Fieldset>
     );
   },
 };
@@ -129,33 +124,33 @@ export const UncontrolledGroup: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
     <form>
-      <RadioButton name="uc" label="One" defaultChecked />
-      <RadioButton name="uc" label="Two" />
-      <RadioButton name="uc" label="Three" />
-      <button type="reset">Reset</button>
+      <RadioButton name="uc" label="Yksi" defaultChecked />
+      <RadioButton name="uc" label="Kaksi" />
+      <RadioButton name="uc" label="Kolme" />
+      <button type="reset">Palauta</button>
     </form>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const [one, two, three] = canvas.getAllByRole('radio');
     await expect([one, two, three].map(isShownChecked)).toEqual([true, false, false]);
-    await userEvent.click(canvas.getByText('Three'));
+    await userEvent.click(canvas.getByText('Kolme'));
     await expect([one, two, three].map(isShownChecked)).toEqual([false, false, true]);
     await userEvent.keyboard('{ArrowUp}');
     await expect([one, two, three].map(isShownChecked)).toEqual([false, true, false]);
-    await userEvent.click(canvas.getByRole('button', { name: 'Reset' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Palauta' }));
     await expect([one, two, three].map(isShownChecked)).toEqual([true, false, false]);
   },
 };
 
 export const ErrorDisabled: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Error disabled', error: true, disabled: true, checked: false },
+  args: { label: 'Virhe, pois käytöstä', error: true, disabled: true, checked: false },
   render: (args) => <RadioButton {...args} onChange={() => {}} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(fillOf(canvas.getByRole('radio'))).toBe('rgb(201, 201, 206)');
-    await expect(getComputedStyle(canvas.getByText('Error disabled')).color).toBe(
+    await expect(getComputedStyle(canvas.getByText('Virhe, pois käytöstä')).color).toBe(
       'rgb(104, 104, 114)'
     );
   },
@@ -165,9 +160,9 @@ export const ErrorDisabled: Story = {
 export const InDisabledFieldset: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
-    <Fieldset legend="Disabled group" disabled>
-      <RadioButton name="g" label="Plain" />
-      <RadioButton name="g" label="Pre-checked" defaultChecked />
+    <Fieldset legend="Ryhmä pois käytöstä" disabled>
+      <RadioButton name="g" label="Valitsematon" />
+      <RadioButton name="g" label="Valmiiksi valittu" defaultChecked />
     </Fieldset>
   ),
   play: async ({ canvasElement }) => {
@@ -175,7 +170,7 @@ export const InDisabledFieldset: Story = {
     for (const radio of canvas.getAllByRole('radio')) {
       await expect(fillOf(radio)).toBe('rgb(201, 201, 206)');
     }
-    for (const text of ['Plain', 'Pre-checked']) {
+    for (const text of ['Valitsematon', 'Valmiiksi valittu']) {
       await expect(getComputedStyle(canvas.getByText(text)).color).toBe('rgb(104, 104, 114)');
     }
   },
@@ -183,7 +178,7 @@ export const InDisabledFieldset: Story = {
 
 export const ErrorCheckedHover: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { label: 'Error checked', error: true, checked: true },
+  args: { label: 'Valittu, virhe', error: true, checked: true },
   render: (args) => <RadioButton {...args} onChange={() => {}} />,
   play: async ({ canvasElement }) => {
     const radio = within(canvasElement).getByRole('radio');
@@ -198,7 +193,7 @@ export const ControlledGroupUnchanged: Story = {
   render: RadioGroup.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByText('Option 2'));
+    await userEvent.click(canvas.getByText('Sähköposti'));
     const radios = canvas.getAllByRole('radio');
     await expect(isShownChecked(radios[1])).toBe(true);
     await expect(fillOf(radios[1])).toBe('rgb(41, 84, 154)');
@@ -227,7 +222,7 @@ const captureConsoleErrors = () => {
 export const ControlledWithoutOnChangeDoesNotWarn: Story = {
   tags: ['!dev', '!autodocs'],
   // No `args` spread: meta's `onChange` action would otherwise populate `onChange` and mask the bug.
-  render: () => <RadioButton label="Controlled option" checked onClick={() => {}} />,
+  render: () => <RadioButton label="Ohjattu vaihtoehto" checked onClick={() => {}} />,
   beforeEach: captureConsoleErrors,
   play: async ({ canvasElement }) => {
     // Positive control: "no error matches" is trivially true if the capture isn't live.
@@ -248,7 +243,7 @@ export const ControlledForwardsCallerOnChange: Story = {
   tags: ['!dev', '!autodocs'],
   render: () => (
     <RadioButton
-      label="Controlled option"
+      label="Ohjattu vaihtoehto"
       checked={false}
       onClick={() => {}}
       onChange={onChangeSpy}
@@ -267,7 +262,7 @@ export const ControlledForwardsCallerOnChange: Story = {
 
 export const ErrorSetsAriaInvalid: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <RadioButton label="Option" error />,
+  render: () => <RadioButton label="Vaihtoehto" error />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('radio')).toHaveAttribute('aria-invalid', 'true');
   },
@@ -275,7 +270,7 @@ export const ErrorSetsAriaInvalid: Story = {
 
 export const ErrorDisabledNotInvalid: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <RadioButton label="Option" error disabled />,
+  render: () => <RadioButton label="Vaihtoehto" error disabled />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('radio')).not.toHaveAttribute('aria-invalid');
   },
@@ -283,7 +278,7 @@ export const ErrorDisabledNotInvalid: Story = {
 
 export const CallerAriaInvalidWins: Story = {
   tags: ['!dev', '!autodocs'],
-  render: () => <RadioButton label="Option" error aria-invalid={false} />,
+  render: () => <RadioButton label="Vaihtoehto" error aria-invalid={false} />,
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('radio')).toHaveAttribute('aria-invalid', 'false');
   },

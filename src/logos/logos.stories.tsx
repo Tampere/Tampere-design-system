@@ -20,7 +20,7 @@ const Logos: { name: string; Component: any; props?: Record<string, unknown> }[]
 export const All: Story = {
   render: () => (
     <div style={{ padding: 16 }}>
-      <h2>Logos</h2>
+      <h2>Logot</h2>
       <div
         style={{
           display: 'grid',

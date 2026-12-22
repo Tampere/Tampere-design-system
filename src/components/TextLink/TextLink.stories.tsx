@@ -98,10 +98,10 @@ export const MergesRelWithOpenExternal: Story = {
 
 export const ForwardsAnchorProps: Story = {
   // Arbitrary anchor props (not just href/size/visited/openExternal) reach the DOM.
-  args: { 'aria-label': 'Custom label', id: 'custom-link' },
+  args: { 'aria-label': 'Mukautettu nimi', id: 'custom-link' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole('link', { name: 'Custom label' });
+    const link = canvas.getByRole('link', { name: 'Mukautettu nimi' });
     await expect(link).toHaveAttribute('id', 'custom-link');
   },
 };
@@ -124,7 +124,7 @@ export const Sizes: Story = {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' }}>
       {ALL_SIZES.map((size) => (
         <TextLink {...args} key={size} size={size} openExternal href={`#${size}`}>
-          {size.toUpperCase()} sized link
+          {size.toUpperCase()}-kokoinen linkki
         </TextLink>
       ))}
     </div>
@@ -135,7 +135,7 @@ export const Sizes: Story = {
     const iconWidths: number[] = [];
     for (const size of ALL_SIZES) {
       const link = canvas.getByRole('link', {
-        name: new RegExp(`^${size.toUpperCase()} sized link`),
+        name: new RegExp(`^${size.toUpperCase()}-kokoinen linkki`),
       });
       const icon = link.querySelector('svg');
       await expect(icon).not.toBeNull();
@@ -168,14 +168,14 @@ export const WithCustomLink: Story = {
       {...args}
       renderLink={(className) => (
         <a href="#custom" className={className}>
-          Custom link component
+          Oma linkkikomponentti
         </a>
       )}
     />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole('link', { name: 'Custom link component' });
+    const link = canvas.getByRole('link', { name: 'Oma linkkikomponentti' });
     await expect(link).toHaveAttribute('href', '#custom');
     const style = getComputedStyle(link);
     // The renderLink escape hatch still receives TextLink's link styling.
@@ -350,7 +350,7 @@ export const WarnsWhenHrefIgnoredByRenderLink: Story = {
       children={undefined}
       renderLink={(className) => (
         <a href="#custom" className={className}>
-          Custom link component
+          Oma linkkikomponentti
         </a>
       )}
     />
@@ -373,7 +373,7 @@ export const WarnsWhenOpenExternalIgnoredByRenderLink: Story = {
       children={undefined}
       renderLink={(className) => (
         <a href="#custom" className={className}>
-          Custom link component
+          Oma linkkikomponentti
         </a>
       )}
     />
@@ -385,7 +385,7 @@ export const WarnsWhenOpenExternalIgnoredByRenderLink: Story = {
     );
     // The custom element really doesn't get target/rel/icon applied to it.
     const canvas = within(canvasElement);
-    const link = canvas.getByRole('link', { name: 'Custom link component' });
+    const link = canvas.getByRole('link', { name: 'Oma linkkikomponentti' });
     await expect(link).not.toHaveAttribute('target');
     await expect(link).not.toHaveAttribute('rel');
     await expect(link.querySelector('svg')).toBeNull();
@@ -401,7 +401,7 @@ export const WarnsWhenExtrasIgnoredByRenderLink: Story = {
       href={undefined}
       renderLink={(className) => (
         <a href="#custom" className={className}>
-          Custom link component
+          Oma linkkikomponentti
         </a>
       )}
     />

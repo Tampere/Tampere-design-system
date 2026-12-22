@@ -12,7 +12,7 @@ const meta = {
   },
   args: {
     checked: false,
-    label: 'Enable feature',
+    label: 'Ota ilmoitukset käyttöön',
     onChange: () => {},
     ariaLabel: '',
   },
@@ -26,7 +26,7 @@ type Story = StoryObj<typeof meta>;
 // its render function to keep Controls and the UI in sync.
 
 export const Primary: Story = {
-  args: { label: 'Enable feature', checked: false },
+  args: { label: 'Ota ilmoitukset käyttöön', checked: false },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -45,7 +45,7 @@ export const Primary: Story = {
 };
 
 export const Checked: Story = {
-  args: { label: 'Enabled by default', checked: true },
+  args: { label: 'Oletuksena käytössä', checked: true },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);
@@ -64,7 +64,7 @@ export const Checked: Story = {
 };
 
 export const WithAriaLabelOnly: Story = {
-  args: { ariaLabel: 'Toggle dark mode', checked: false },
+  args: { label: undefined, ariaLabel: 'Tumma tila', checked: false },
   render: (args) => {
     const [, updateArgs] = useArgs();
     const checked = Boolean(args.checked);

@@ -18,7 +18,7 @@ const meta = {
   },
   args: {
     icon: <AddIcon />,
-    label: 'Label',
+    label: 'Lisää',
     // 'default' so the Default story is legible against Storybook's default
     // light canvas background (see LabeledIconButton.tsx: the 'default'
     // variant is meant for use on plain light surfaces) — Task 8 previously
@@ -52,7 +52,7 @@ export const Disabled: Story = {
   render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} disabled />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Label' });
+    const button = canvas.getByRole('button', { name: 'Lisää' });
     await expect(button).toBeDisabled();
   },
 };
@@ -86,22 +86,22 @@ export const ActionToolbar: Story = {
   // Real-world composition matching Figma's "Action toolbar" reference frame
   // (node 13576:340): a row of `default`-variant LabeledIconButtons, each
   // with its own icon and label rather than the meta's shared `AddIcon`/
-  // 'Label' args.
+  // 'Lisää' args.
   render: () => (
     <MantineFlex gap="md">
-      <LabeledIconButton variant="default" icon={<EditIcon />} label="Edit" />
-      <LabeledIconButton variant="default" icon={<DownloadIcon />} label="Download" />
-      <LabeledIconButton variant="default" icon={<TrashcanIcon />} label="Delete" />
+      <LabeledIconButton variant="default" icon={<EditIcon />} label="Muokkaa" />
+      <LabeledIconButton variant="default" icon={<DownloadIcon />} label="Lataa" />
+      <LabeledIconButton variant="default" icon={<TrashcanIcon />} label="Poista" />
     </MantineFlex>
   ),
 };
 
 export const RendersLabelText: Story = {
   tags: ['!dev', '!autodocs'],
-  render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} label="Favorite" />,
+  render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} label="Suosikki" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByText('Favorite')).toBeInTheDocument();
+    await expect(canvas.getByText('Suosikki')).toBeInTheDocument();
   },
 };
 
@@ -126,7 +126,7 @@ export const InteractionAppliesBackgroundAndColor: Story = {
   render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} variant="default" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Label' });
+    const button = canvas.getByRole('button', { name: 'Lisää' });
     await userEvent.pointer({ keys: '[MouseLeft>]', target: button });
     const style = getComputedStyle(button);
     // Figma Background/Hover|Focus|Active = #f7f7f9 = colors.neutral['50']
@@ -141,7 +141,7 @@ export const FocusVisibleHasBackgroundAndOutline: Story = {
   render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} variant="default" />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Label' });
+    const button = canvas.getByRole('button', { name: 'Lisää' });
     button.focus();
     const style = getComputedStyle(button);
     await expect(style.outlineStyle).toBe('solid');
@@ -162,7 +162,7 @@ export const MeetsTouchTarget: Story = {
   render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Label' });
+    const button = canvas.getByRole('button', { name: 'Lisää' });
     const { width, height } = getComputedStyle(button);
     await expect(parseFloat(width)).toBeGreaterThanOrEqual(24);
     await expect(parseFloat(height)).toBeGreaterThanOrEqual(24);
@@ -184,7 +184,7 @@ export const InvertedVariantFocusVisibleHasBackground: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Label' });
+    const button = canvas.getByRole('button', { name: 'Lisää' });
     button.focus();
     const style = getComputedStyle(button);
     await expect(style.outlineStyle).toBe('solid');
@@ -229,13 +229,13 @@ export const AriaLabelPropCannotOverrideVisibleLabel: Story = {
   // component must therefore strip it at runtime so the visible `label`
   // stays the accessible name.
   render: (args) => (
-    <LabeledIconButton {...args} icon={<AddIcon />} aria-label="Should not be used" />
+    <LabeledIconButton {...args} icon={<AddIcon />} aria-label="Tätä nimeä ei käytetä" />
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Label' })).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Lisää' })).toBeInTheDocument();
     await expect(
-      canvas.queryByRole('button', { name: 'Should not be used' })
+      canvas.queryByRole('button', { name: 'Tätä nimeä ei käytetä' })
     ).not.toBeInTheDocument();
   },
 };
@@ -255,7 +255,7 @@ export const RenderRootReplacesRootElement: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const link = canvas.getByRole('link', { name: 'Label' });
+    const link = canvas.getByRole('link', { name: 'Lisää' });
     await expect(link).toHaveAttribute('href', '/target');
     await expect(canvas.queryByRole('button')).toBeNull();
     // Screen readers browse into a link, so an exposed icon is read as an unnamed image (#267).
@@ -279,7 +279,7 @@ export const DisabledDoesNotShowHoverBackground: Story = {
   render: (args) => <LabeledIconButton {...args} icon={<AddIcon />} variant="default" disabled />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const button = canvas.getByRole('button', { name: 'Label' });
+    const button = canvas.getByRole('button', { name: 'Lisää' });
     await userEvent.hover(button);
     const style = getComputedStyle(button);
     await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');

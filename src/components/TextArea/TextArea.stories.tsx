@@ -13,7 +13,7 @@ const meta = {
     required: { control: 'boolean' },
   },
   args: {
-    inputLabel: 'Text area',
+    inputLabel: 'Palaute',
     placeholder: '',
     helperText: '',
     error: '',
@@ -26,74 +26,79 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
-  args: { inputLabel: 'Text area', placeholder: '' },
+  args: { inputLabel: 'Palaute', placeholder: '' },
   render: (args) => <TextArea {...args} />,
 };
 
 export const WithPlaceholder: Story = {
-  args: { inputLabel: 'Text area', placeholder: 'Enter text…' },
+  args: { inputLabel: 'Palaute', placeholder: 'Kirjoita palautteesi…' },
   render: (args) => <TextArea {...args} />,
 };
 
 export const Required: Story = {
-  args: { inputLabel: 'Name', required: true, placeholder: 'Enter your name' },
+  args: { inputLabel: 'Perustelut', required: true, placeholder: 'Kirjoita perustelut' },
   render: (args) => <TextArea {...args} />,
 };
 
 export const Disabled: Story = {
-  args: { inputLabel: 'Disabled', disabled: true, placeholder: 'Cannot type' },
+  args: { inputLabel: 'Pois käytöstä', disabled: true, placeholder: 'Ei muokattavissa' },
   render: (args) => <TextArea {...args} />,
 };
 
 export const WithError: Story = {
-  args: { inputLabel: 'Email', error: 'Invalid email', placeholder: 'you@example.com' },
+  args: { inputLabel: 'Viesti', error: 'Kirjoita viesti', placeholder: 'Kirjoita viestisi' },
   render: (args) => <TextArea {...args} />,
 };
 
 export const WithHelperText: Story = {
   args: {
-    inputLabel: 'Description',
-    helperText: 'At least 8 characters',
-    placeholder: 'Enter description',
+    inputLabel: 'Kuvaus',
+    helperText: 'Vähintään 8 merkkiä',
+    placeholder: 'Kirjoita kuvaus',
   },
   render: (args) => <TextArea {...args} />,
 };
 
 // an uncontrolled defaultValue must show and stay editable.
 export const WithDefaultValue: Story = {
-  args: { inputLabel: 'Additional information', defaultValue: 'Initial text' },
+  args: { inputLabel: 'Lisätiedot', defaultValue: 'Alkuteksti' },
   render: (args) => <TextArea {...args} />,
   play: async ({ canvasElement }) => {
-    const textarea = within(canvasElement).getByLabelText('Additional information');
-    await expect(textarea).toHaveValue('Initial text');
+    const textarea = within(canvasElement).getByLabelText('Lisätiedot');
+    await expect(textarea).toHaveValue('Alkuteksti');
     await userEvent.type(textarea, '!');
-    await expect(textarea).toHaveValue('Initial text!');
+    await expect(textarea).toHaveValue('Alkuteksti!');
   },
 };
 
 // Mantine's label/description must render when inputLabel/helperText aren't set.
 export const MantineLabelFallback: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: undefined, helperText: undefined, label: 'Notes', description: 'Optional' },
+  args: {
+    inputLabel: undefined,
+    helperText: undefined,
+    label: 'Muistiinpanot',
+    description: 'Vapaaehtoinen',
+  },
   render: (args) => <TextArea {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const textarea = canvas.getByLabelText('Notes');
-    await expect(textarea).toHaveAccessibleName('Notes');
-    await expect(textarea).toHaveAccessibleDescription('Optional');
+    const textarea = canvas.getByLabelText('Muistiinpanot');
+    await expect(textarea).toHaveAccessibleName('Muistiinpanot');
+    await expect(textarea).toHaveAccessibleDescription('Vapaaehtoinen');
   },
 };
 
 // An empty inputLabel/helperText counts as unset, so Mantine's label/description still apply.
 export const EmptyPropsUseMantineFallback: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: '', helperText: '', label: 'Notes', description: 'Optional' },
+  args: { inputLabel: '', helperText: '', label: 'Muistiinpanot', description: 'Vapaaehtoinen' },
   render: (args) => <TextArea {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const textarea = canvas.getByLabelText('Notes');
-    await expect(textarea).toHaveAccessibleName('Notes');
-    await expect(textarea).toHaveAccessibleDescription('Optional');
+    const textarea = canvas.getByLabelText('Muistiinpanot');
+    await expect(textarea).toHaveAccessibleName('Muistiinpanot');
+    await expect(textarea).toHaveAccessibleDescription('Vapaaehtoinen');
   },
 };
 
@@ -101,29 +106,29 @@ export const EmptyPropsUseMantineFallback: Story = {
 export const PropsWinOverMantineFallback: Story = {
   tags: ['!dev', '!autodocs'],
   args: {
-    inputLabel: 'Primary',
-    helperText: 'Primary help',
-    label: 'Fallback',
-    description: 'Fallback help',
+    inputLabel: 'Ensisijainen',
+    helperText: 'Ensisijainen ohje',
+    label: 'Varanimi',
+    description: 'Varaohje',
   },
   render: (args) => <TextArea {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const textarea = canvas.getByLabelText('Primary');
-    await expect(textarea).toHaveAccessibleName('Primary');
-    await expect(textarea).not.toHaveAccessibleName('Fallback');
-    await expect(textarea).toHaveAccessibleDescription('Primary help');
-    await expect(textarea).not.toHaveAccessibleDescription('Fallback help');
+    const textarea = canvas.getByLabelText('Ensisijainen');
+    await expect(textarea).toHaveAccessibleName('Ensisijainen');
+    await expect(textarea).not.toHaveAccessibleName('Varanimi');
+    await expect(textarea).toHaveAccessibleDescription('Ensisijainen ohje');
+    await expect(textarea).not.toHaveAccessibleDescription('Varaohje');
   },
 };
 
 // the label must share TextField's semibold label style.
 export const LabelWeight: Story = {
   tags: ['!dev', '!autodocs'],
-  args: { inputLabel: 'Additional information' },
+  args: { inputLabel: 'Lisätiedot' },
   render: (args) => <TextArea {...args} />,
   play: async ({ canvasElement }) => {
-    const label = within(canvasElement).getByText('Additional information');
+    const label = within(canvasElement).getByText('Lisätiedot');
     await expect(getComputedStyle(label).fontWeight).toBe('600');
   },
 };

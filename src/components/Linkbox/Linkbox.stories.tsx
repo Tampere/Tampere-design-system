@@ -232,7 +232,7 @@ export const InvertedFocusVisibleKeepsOpaqueBackground: Story = {
 export const WithMediaTop: Story = {
   tags: docExample,
   render: (args) => (
-    <div style={{ width: 600 }}>
+    <div style={{ maxWidth: 600 }}>
       <Linkbox {...args} />
     </div>
   ),
@@ -256,15 +256,24 @@ export const WithMediaTop: Story = {
 
 export const WithMediaLeft: Story = {
   tags: docExample,
-  // `left`'s row split is driven by a container query on Linkbox's own
-  // rendered width (not the viewport) — a plain fixed-width wrapper is
-  // enough to exercise it deterministically, same as `WithMediaTop` above.
+  render: (args) => (
+    <div style={{ maxWidth: 1200 }}>
+      <Linkbox {...args} />
+    </div>
+  ),
+  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+};
+
+export const WithMediaLeftIsSideBySideWhenWide: Story = {
+  tags: ['!dev', '!autodocs'],
+  // A fixed width: the split follows the Linkbox's own width, so `WithMediaLeft` stacks on a
+  // narrow screen.
   render: (args) => (
     <div style={{ width: 1200 }}>
       <Linkbox {...args} />
     </div>
   ),
-  args: { media: <img alt="" src={sizedMediaImage} />, mediaPlacement: 'left' },
+  args: WithMediaLeft.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole('link', { name: 'Otsikko' });
@@ -284,7 +293,7 @@ export const WithMediaLeftCollapsesToStackedBelowMdBreakpoint: Story = {
   // correctly even on a wide screen, unlike a viewport `@media` query would.
   tags: docExample,
   render: (args) => (
-    <div style={{ width: 480 }}>
+    <div style={{ maxWidth: 480 }}>
       <Linkbox {...args} />
     </div>
   ),

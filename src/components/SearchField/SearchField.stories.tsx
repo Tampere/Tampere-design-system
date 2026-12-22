@@ -30,7 +30,7 @@ const meta: Meta<typeof SearchField> = {
   },
   args: {
     data: [],
-    inputLabel: 'Search',
+    inputLabel: 'Hae',
     placeholder: '',
     helperText: '',
     error: '',
@@ -38,8 +38,8 @@ const meta: Meta<typeof SearchField> = {
     required: false,
     showSearchIcon: false,
     showClearButton: false,
-    clearButtonLabel: 'Clear',
-    searchButtonLabel: 'Search',
+    clearButtonLabel: 'Tyhjennä',
+    searchButtonLabel: 'Hae',
   },
   component: SearchField,
 };
@@ -65,7 +65,7 @@ export const Primary: Story = {
       { value: 'pappilankatu', label: 'Pappilankatu' },
       { value: 'peltokatu', label: 'Peltokatu' },
     ],
-    clearButtonLabel: 'Clear',
+    clearButtonLabel: 'Tyhjennä',
     onSearch: () => {},
     onChange: () => {},
   },
@@ -143,10 +143,10 @@ const stubbedGithubSearch = () => ({ parameters: { githubFetch: fn(stubGithubSea
  */
 export const GithubSearch: Story = {
   args: {
-    inputLabel: 'Search GitHub Users and Repositories',
-    placeholder: 'Type at least 3 characters to search...',
-    clearButtonLabel: 'Clear',
-    searchButtonLabel: 'Search GitHub users and repositories',
+    inputLabel: 'Hae GitHubin käyttäjiä ja repositorioita',
+    placeholder: 'Kirjoita vähintään 3 merkkiä…',
+    clearButtonLabel: 'Tyhjennä',
+    searchButtonLabel: 'Hae GitHubista',
   },
   render: (args, { parameters }) => {
     const githubFetch: GithubFetch =
@@ -172,8 +172,8 @@ export const GithubSearch: Story = {
       if (!userRes.ok || !repoRes.ok) {
         const message =
           userRes.status === 403 || repoRes.status === 403
-            ? 'GitHub rate limit exceeded. Try again in 30 seconds.'
-            : 'GitHub returned an error. Try again in 30 seconds.';
+            ? 'GitHubin hakuraja ylittyi. Yritä uudelleen 30 sekunnin kuluttua.'
+            : 'GitHub palautti virheen. Yritä uudelleen 30 sekunnin kuluttua.';
         // Set error state to display in TextField error message
         setError(message);
 
@@ -212,14 +212,14 @@ export const GithubSearch: Story = {
       const searhchResults: SearchResult[] = [...userResults, ...repoResults];
 
       // Sort results alphabetically and limit to 50 items
-      // If no results, return a "No results found" item
+      // If no results, return a placeholder item
       return searhchResults.length > 0
         ? searhchResults.sort((a, b) => a.label.localeCompare(b.label)).slice(0, 50)
         : [
             {
               type: 'noResults',
               value: 'noResults',
-              label: 'No results found',
+              label: 'Ei hakutuloksia',
               data: {},
             } as SearchResult,
           ];
@@ -361,7 +361,7 @@ export const ShowsRateLimitError: Story = {
   parameters: { githubFetch: fn(async () => jsonResponse({ message: 'rate limited' }, 403)) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const message = 'GitHub rate limit exceeded. Try again in 30 seconds.';
+    const message = 'GitHubin hakuraja ylittyi. Yritä uudelleen 30 sekunnin kuluttua.';
 
     await userEvent.type(canvas.getByRole('combobox'), 'Tam');
     await waitFor(() => {
@@ -380,8 +380,8 @@ export const ClearInput: Story = {
 
     await userEvent.type(input, 'Ta');
 
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toBeInTheDocument();
-    await userEvent.click(canvas.getByRole('button', { name: 'Clear' }));
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä' })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Tyhjennä' }));
     await expect(input).toHaveValue('');
   },
 };
@@ -394,9 +394,9 @@ export const TriggerIconTracksControlSize: Story = {
   // sized to the button's line-height token), not stay a fixed 24px while the
   // field shrinks on small breakpoints. Mirrors DateField's identical fix.
   args: {
-    inputLabel: 'Search',
+    inputLabel: 'Hae',
     data: [],
-    clearButtonLabel: 'Clear',
+    clearButtonLabel: 'Tyhjennä',
     searchButtonLabel: 'Etsi',
     onSearch: () => {},
     onChange: () => {},
@@ -429,10 +429,10 @@ export const TriggerIconTracksControlSize: Story = {
 export const SearchButtonTriggersOnSearch: Story = {
   tags: ['!dev', '!autodocs'],
   args: {
-    inputLabel: 'Search',
-    data: [{ value: 'alpha', label: 'Alpha' }],
-    clearButtonLabel: 'Clear',
-    searchButtonLabel: 'Search',
+    inputLabel: 'Hae',
+    data: [{ value: 'hameenkatu', label: 'Hämeenkatu' }],
+    clearButtonLabel: 'Tyhjennä',
+    searchButtonLabel: 'Hae',
     onSearch: fn(),
     onChange: () => {},
   },
@@ -441,18 +441,18 @@ export const SearchButtonTriggersOnSearch: Story = {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('combobox');
 
-    await userEvent.type(input, 'Alpha');
+    await userEvent.type(input, 'Hämeenkatu');
     await waitFor(() => {
-      expect(screen.getByRole('option', { name: 'Alpha' })).toBeInTheDocument();
+      expect(screen.getByRole('option', { name: 'Hämeenkatu' })).toBeInTheDocument();
     });
-    await userEvent.click(screen.getByText('Alpha'));
+    await userEvent.click(screen.getByText('Hämeenkatu'));
 
     // Selecting the item alone must not fire onSearch (searchOnItemSelect is unset) —
     // only the button click below should.
     expect(args.onSearch).not.toHaveBeenCalled();
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Search' }));
-    expect(args.onSearch).toHaveBeenCalledWith(expect.objectContaining({ label: 'Alpha' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Hae' }));
+    expect(args.onSearch).toHaveBeenCalledWith(expect.objectContaining({ label: 'Hämeenkatu' }));
   },
 };
 
@@ -464,10 +464,10 @@ export const SearchButtonTriggersOnSearch: Story = {
 export const SearchButtonPropsOverridesDefaultOnClick: Story = {
   tags: ['!dev', '!autodocs'],
   args: {
-    inputLabel: 'Search',
-    data: [{ value: 'alpha', label: 'Alpha' }],
-    clearButtonLabel: 'Clear',
-    searchButtonLabel: 'Search',
+    inputLabel: 'Hae',
+    data: [{ value: 'hameenkatu', label: 'Hämeenkatu' }],
+    clearButtonLabel: 'Tyhjennä',
+    searchButtonLabel: 'Hae',
     onSearch: fn(),
     onChange: () => {},
     searchButtonProps: { onClick: fn() },
@@ -476,7 +476,7 @@ export const SearchButtonPropsOverridesDefaultOnClick: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Search' }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Hae' }));
 
     expect(args.searchButtonProps?.onClick).toHaveBeenCalled();
     expect(args.onSearch).not.toHaveBeenCalled();
@@ -493,14 +493,14 @@ export const SearchButtonPropsOverridesDefaultOnClick: Story = {
 export const SearchButtonPropsCannotOverrideAccessibleName: Story = {
   tags: ['!dev', '!autodocs'],
   args: {
-    inputLabel: 'Search',
-    data: [{ value: 'alpha', label: 'Alpha' }],
-    clearButtonLabel: 'Clear',
-    searchButtonLabel: 'Search',
+    inputLabel: 'Hae',
+    data: [{ value: 'hameenkatu', label: 'Hämeenkatu' }],
+    clearButtonLabel: 'Tyhjennä',
+    searchButtonLabel: 'Hae',
     onSearch: fn(),
     onChange: () => {},
     searchButtonProps: {
-      'aria-label': 'Smuggled label',
+      'aria-label': 'Ohitettu nimi',
       'aria-labelledby': 'smuggled-id',
     } as any,
   },
@@ -508,8 +508,8 @@ export const SearchButtonPropsCannotOverrideAccessibleName: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('button', { name: 'Search' })).toBeInTheDocument();
-    await expect(canvas.queryByRole('button', { name: 'Smuggled label' })).not.toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: 'Hae' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Ohitettu nimi' })).not.toBeInTheDocument();
   },
 };
 
@@ -524,7 +524,7 @@ export const ClearReturnsFocus: Story = {
 
     await userEvent.type(input, 'Pi');
     await userEvent.tab();
-    await expect(canvas.getByRole('button', { name: 'Clear' })).toHaveFocus();
+    await expect(canvas.getByRole('button', { name: 'Tyhjennä' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
 
     await expect(input).toHaveValue('');
@@ -586,7 +586,7 @@ export const NarrowFlexRow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const slotRight = canvas.getByTestId('slot').getBoundingClientRect().right;
-    const searchButton = canvas.getByRole('button', { name: 'Search' });
+    const searchButton = canvas.getByRole('button', { name: 'Hae' });
     await expect(searchButton.getBoundingClientRect().right).toBeLessThanOrEqual(slotRight);
   },
 };
@@ -604,7 +604,7 @@ export const SearchButtonStaysClickableWhenVeryNarrow: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole('combobox', { name: 'Hae' });
-    const button = canvas.getByRole('button', { name: 'Search' });
+    const button = canvas.getByRole('button', { name: 'Hae' });
     const expectReachable = async () => {
       const { left, top, height } = button.getBoundingClientRect();
       // 4px in: the input's focus ring may reach 3px over the button's edge.

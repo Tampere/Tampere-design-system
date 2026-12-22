@@ -123,7 +123,7 @@ export const WithRange: Story = {
             min={endMin}
           />
         </div>
-        <p>{rangeSummary}</p>
+        <p role="status">{rangeSummary}</p>
       </div>
     );
   },
@@ -151,7 +151,9 @@ export const WithRange: Story = {
         canvas.queryByText('Päivämäärä on sallitun välin ulkopuolella')
       ).not.toBeInTheDocument()
     );
-    await expect(canvas.getByText('Valittu väli: 16.08.2025–20.08.2025')).toBeInTheDocument();
+    await expect(canvas.getByRole('status')).toHaveTextContent(
+      'Valittu väli: 16.08.2025–20.08.2025'
+    );
   },
 };
 
@@ -955,7 +957,7 @@ export const ControlledValueResync: Story = {
     return (
       <>
         <DateField {...args} value={value} onChange={setValue} />
-        <button onClick={() => setValue(new Date(2025, 11, 24))}>Set to 24.12.2025</button>
+        <button onClick={() => setValue(new Date(2025, 11, 24))}>Aseta 24.12.2025</button>
       </>
     );
   },
@@ -965,7 +967,7 @@ export const ControlledValueResync: Story = {
     // Initial value is displayed
     await expect(input.value).toBe('16.08.2025');
     // Parent programmatically changes the controlled value — no user typing
-    await userEvent.click(canvas.getByText('Set to 24.12.2025'));
+    await userEvent.click(canvas.getByText('Aseta 24.12.2025'));
     // Input must resync to the new value without any user interaction
     await waitFor(() => expect(input.value).toBe('24.12.2025'));
   },

@@ -2,10 +2,14 @@ import type { Preview } from '@storybook/react-vite';
 import { Box } from '@mantine/core';
 import { ThemeProvider } from '../src/components';
 
+// Storybook's iframe.html says "en", but the stories are in Finnish. Set on the document because
+// Mantine's portals render outside the decorator below.
+document.documentElement.lang = 'fi';
+
 export const decorators: Preview['decorators'] = [
   (Story) => (
     <ThemeProvider>
-      <Box style={{ margin: '3rem' }}>
+      <Box m={{ base: 0, xs: '3rem' }}>
         <Story />
       </Box>
     </ThemeProvider>

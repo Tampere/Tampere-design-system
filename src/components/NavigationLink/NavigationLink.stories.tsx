@@ -75,7 +75,7 @@ export const AllStates: Story = {
     <Stack gap="lg">
       <Flex gap="xl">
         <Stack gap="md">
-          <h3>Medium</h3>
+          <h3>Keskikoko</h3>
           <NavigationLink href="#">Navigointilinkki</NavigationLink>
           <NavigationLink href="#" isSelected>
             Navigointilinkki
@@ -83,7 +83,7 @@ export const AllStates: Story = {
         </Stack>
 
         <Stack gap="md">
-          <h3>Small</h3>
+          <h3>Pieni</h3>
           <NavigationLink href="#" size="sm">
             Navigointilinkki
           </NavigationLink>
@@ -94,7 +94,7 @@ export const AllStates: Story = {
       </Flex>
 
       <div style={{ background: '#0056A6', padding: '20px' }}>
-        <h3 style={{ color: 'white' }}>Inverted Color</h3>
+        <h3 style={{ color: 'white' }}>Käänteinen väri</h3>
         <Flex gap="xl">
           <NavigationLink href="#" variant="inverted">
             Navigointilinkki
@@ -140,13 +140,13 @@ export const AsLinkOrAsButton: Story = {
   render: () => (
     <Stack gap="md">
       <div>
-        <h3>Link (navigates to a destination)</h3>
+        <h3>Linkki (siirtyy toiselle sivulle)</h3>
         <NavigationLink href="/ostoskori" startIcon={<CartIcon />}>
           Ostoskori (0)
         </NavigationLink>
       </div>
       <div>
-        <h3>Button (opens something in place, e.g. a cart drawer)</h3>
+        <h3>Painike (avaa jotain samalla sivulla, esim. ostoskorin)</h3>
         <NavigationLink
           startIcon={<CartIcon />}
           renderLink={(className) => (
@@ -166,12 +166,12 @@ export const AsLinkOrAsButton: Story = {
 export const WithCustomLink: Story = {
   render: () => (
     <Stack gap="md">
-      <h3>With Custom Component as Link</h3>
+      <h3>Oma komponentti linkkinä</h3>
       <NavigationLink
         renderLink={(className) => {
           return (
             <a href="#custom" className={className}>
-              Custom Link Component
+              Oma linkkikomponentti
             </a>
           );
         }}
@@ -180,7 +180,7 @@ export const WithCustomLink: Story = {
         isSelected
         renderLink={(className, ariaCurrent) => (
           <a href="#custom-selected" className={className} aria-current={ariaCurrent}>
-            Selected Custom Link
+            Valittu oma linkki
           </a>
         )}
       />
@@ -190,7 +190,7 @@ export const WithCustomLink: Story = {
           renderLink={(className) => {
             return (
               <a href="#custom-selected" className={className}>
-                Inverted custom children
+                Käänteinen oma linkki
               </a>
             );
           }}
