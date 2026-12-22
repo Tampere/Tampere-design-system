@@ -30,6 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`Select` with a value no longer reserves extra space for its two icons.** The text now stops `input.spacing.horizontalSpacing` short of the clear button, 10px closer than before ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
 - **`Select`'s dropdown, borders included, is at most `select.dropDownMaxHeight` tall.** The cap was on the inner list, so padding and border made it about 10px taller ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
 - **`TextField` reserves no right padding for a `rightSection` that renders nothing**, such as `{show && <Icon />}` ([#244](https://github.com/Tampere/Tampere-design-system/issues/244)).
+- **`Select`'s clear button and highlighted option follow a controlled `value`.** They reacted only to the user's own choices, so a prefilled `Select` had no clear button, and resetting `value` left the old option highlighted ([#289](https://github.com/Tampere/Tampere-design-system/issues/289)).
 
 ## [1.0.1] - 2026-11-27
 
