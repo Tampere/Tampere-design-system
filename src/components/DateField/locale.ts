@@ -13,5 +13,6 @@ export const CALENDAR_LOCALE = 'fi';
  * `D. MMMM YYYY`, because the locale's `LL` has the partitive month ("lokakuuta")
  * Finnish needs in a full date and `MMMM` alone only the nominative.
  */
-export const formatFullDate = (date: Date | string) =>
-  dayjs(date).locale(CALENDAR_LOCALE).format('dddd LL');
+export function formatFullDate(date: Date | string): string {
+  return dayjs(date).locale(CALENDAR_LOCALE).format('dddd LL');
+}

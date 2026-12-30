@@ -35,12 +35,20 @@ export const triggerIcon = style({
   height: 'auto',
 });
 
+// Below 334px the calendar (329px + Mantine's 5px screen margin) no longer fits, and Figma's
+// 320 frame is itself 330px wide. Only there, the side padding and the header gap are smaller
+// than in Figma (#279). Not a token: the xs/sm tiers would change screens where it fits.
+const narrowScreen = '(max-width: 333px)';
+
 // Dropdown surface. Outer padding scales with the breakpoint (Figma Spacing/Medium, 24→16).
 export const popoverContent = style({
   background: background.default,
   border: `${strokeWeight} solid ${divider}`,
   boxShadow: `0 4px 12px ${dropShadow}`,
   padding: datePicker.padding,
+  // Keeps it off the screen's edge when it's scrolled into view on opening.
+  scrollMargin: spacing['1'],
+  '@media': { [narrowScreen]: { paddingInline: spacing['1,5'] } },
 });
 
 // Header, grid and footer stack vertically with a Spacing/Medium gap (responsive 24→16).
@@ -55,6 +63,7 @@ export const calendarHeader = style({
   alignItems: 'center',
   // Figma Header gap = Spacing/1,5 (12px, fixed across breakpoints).
   gap: datePicker.headerGap,
+  '@media': { [narrowScreen]: { gap: spacing['0,5'] } },
 });
 
 export const calendarHeaderSelects = style({
@@ -65,15 +74,17 @@ export const calendarHeaderSelects = style({
 });
 
 // Wraps a native <select> so the design's chevron-down icon can be overlaid on
-// the right; the wrapper hugs the select so each dropdown keeps its natural
-// width (the full month name must stay visible, never truncated).
+// the right. Both dropdowns grow to fill the header, but never shrink below their
+// natural width (the full month name must stay visible, never truncated).
 export const nativeSelectWrapper = style({
   position: 'relative',
   display: 'inline-flex',
   alignItems: 'center',
+  flex: '1 0 auto',
 });
 
 export const nativeSelect = style({
+  flex: '1 0 auto',
   // Strip the browser's default dropdown arrow so the TREDS chevron can show.
   appearance: 'none',
   // Match the shared control height so the header selects align with the field's

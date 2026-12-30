@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FocusTrap, Popover } from '@mantine/core';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
@@ -35,6 +36,31 @@ function isInRange(date: Date, min?: Date, max?: Date): boolean {
   if (min && dayjs(date).isBefore(dayjs(min), 'day')) return false;
   if (max && dayjs(date).isAfter(dayjs(max), 'day')) return false;
   return true;
+}
+
+// Gap between the field and the calendar, in px.
+const CALENDAR_OFFSET = 8;
+
+type CalendarPosition = 'bottom-end' | 'top-end';
+
+// The side with more visible space, unless the page ends before the calendar would fit there.
+// If it fits on neither side, it goes below: the page grows downwards to make room, but
+// anything past its top edge can't be scrolled into view (#228).
+function getCalendarPosition(
+  field: HTMLElement,
+  calendar: HTMLElement,
+  pageHeight: number
+): CalendarPosition {
+  const { top, bottom } = field.getBoundingClientRect();
+
+  // Months take 4–6 rows, so leave room for the user to move to a taller one.
+  const weeks = calendar.querySelectorAll('tbody tr');
+  const missingWeeksHeight = (6 - weeks.length) * (weeks[0]?.getBoundingClientRect().height ?? 0);
+  const heightNeeded = calendar.offsetHeight + missingWeeksHeight + CALENDAR_OFFSET;
+
+  if (top + window.scrollY < heightNeeded) return 'bottom-end';
+  if (pageHeight - (bottom + window.scrollY) < heightNeeded) return 'top-end';
+  return top > document.documentElement.clientHeight - bottom ? 'top-end' : 'bottom-end';
 }
 
 // The calendar is either closed, or open with its own staged date and visible
@@ -105,7 +131,7 @@ export interface DateFieldProps {
   classNames?: Partial<DateFieldClassNames>;
 }
 
-export function DateField({
+export const DateField = ({
   value,
   onChange,
   label,
@@ -132,7 +158,7 @@ export function DateField({
   cancelLabel = 'Peruuta',
   confirmLabel = 'Valitse',
   classNames,
-}: DateFieldProps) {
+}: DateFieldProps) => {
   const isControlled = value !== undefined;
   const [internalCommitted, setInternalCommitted] = useState<Date | null>(null);
   const rawCommitted = isControlled ? (value ?? null) : internalCommitted;
@@ -156,12 +182,16 @@ export function DateField({
     staged: null,
     month: new Date(),
   });
+  const [calendarPosition, setCalendarPosition] = useState<CalendarPosition>('bottom-end');
   const [liveMessage, setLiveMessage] = useState('');
   // Validation error for the typed text. The consumer-supplied `error` prop, when
   // present, takes precedence over this internal one.
   const [internalError, setInternalError] = useState<string | null>(null);
 
   const calendarButtonRef = useRef<HTMLButtonElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const pageHeightRef = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const isInputFocusedRef = useRef(false);
   const dialogId = useId();
@@ -224,10 +254,32 @@ export function DateField({
   }
 
   function openCalendar() {
+    // Measured before the calendar is in the DOM, because it can make the page taller.
+    pageHeightRef.current = document.documentElement.scrollHeight;
     const staged = committedDate;
     const month = committedDate ?? new Date();
     setSession({ open: true, staged, month });
     setLastSession({ staged, month });
+  }
+
+  function updateCalendarPosition() {
+    if (fieldRef.current && dropdownRef.current) {
+      const position = getCalendarPosition(
+        fieldRef.current,
+        dropdownRef.current,
+        pageHeightRef.current
+      );
+      // Rendered at once, so the calendar has moved by the frame that scrolls to it.
+      flushSync(() => setCalendarPosition(position));
+    }
+  }
+
+  function scrollToCalendar() {
+    // `instant` overrides a `scroll-behavior: smooth` on the consumer's page.
+    const options = { block: 'nearest', inline: 'nearest', behavior: 'instant' } as const;
+    dropdownRef.current?.scrollIntoView(options);
+    // On a screen too short for the whole calendar, at least the focused day must show.
+    dialogRef.current?.querySelector(':focus')?.scrollIntoView(options);
   }
 
   function closeCalendar() {
@@ -398,7 +450,21 @@ export function DateField({
       onChange={(opened) => {
         if (!opened) closeCalendar();
       }}
-      position="bottom-end"
+      position={calendarPosition}
+      offset={CALENDAR_OFFSET}
+      // The side is chosen once per opening. Mantine's `flip` would also move an open calendar
+      // to the other side while the user scrolls.
+      middlewares={{ flip: false }}
+      // Mantine would otherwise hide the calendar, and the focus in it, when the field scrolls
+      // out of view, which is unavoidable on a short or zoomed screen.
+      hideDetached={false}
+      transitionProps={{
+        // With reduced motion, Mantine calls both at once, before the calendar is in the DOM.
+        // It is there, still transparent if it fades in, on the next frame, and in place on
+        // the one after.
+        onEnter: () => requestAnimationFrame(updateCalendarPosition),
+        onEntered: () => requestAnimationFrame(() => requestAnimationFrame(scrollToCalendar)),
+      }}
       // Mantine would otherwise add its own role="dialog" to the dropdown and
       // aria-haspopup/expanded/controls to the (non-interactive) target wrapper,
       // producing a second, unnamed dialog. We own these roles instead: the
@@ -407,7 +473,7 @@ export function DateField({
       withRoles={false}
     >
       <Popover.Target>
-        <div data-testid="date-field">
+        <div ref={fieldRef} data-testid="date-field">
           <TextField
             inputLabel={label}
             {...inputAriaProps}
@@ -456,7 +522,7 @@ export function DateField({
           />
         </div>
       </Popover.Target>
-      <Popover.Dropdown className={cx(popoverContent, classNames?.calendar)}>
+      <Popover.Dropdown ref={dropdownRef} className={cx(popoverContent, classNames?.calendar)}>
         {/* FocusTrap clones its child and overwrites that child's `ref` prop with its
             own trap ref, so a plain `ref={dialogRef}` on the dialog <div> below would
             silently be discarded — `innerRef` is FocusTrap's documented escape hatch
@@ -496,4 +562,4 @@ export function DateField({
       </Popover.Dropdown>
     </Popover>
   );
-}
+};

@@ -110,7 +110,7 @@ export interface DateFieldCalendarProps {
   confirmDisabled: boolean;
 }
 
-export function DateFieldCalendar({
+export const DateFieldCalendar = ({
   stagedDate,
   calendarMonth,
   onMonthChange,
@@ -128,7 +128,7 @@ export function DateFieldCalendar({
   cancelLabel,
   confirmLabel,
   confirmDisabled,
-}: DateFieldCalendarProps) {
+}: DateFieldCalendarProps) => {
   const currentYear = dayjs(calendarMonth).year();
   const currentMonth = dayjs(calendarMonth).month(); // 0-indexed
   const years = getYearRange(currentYear, min, max);
@@ -340,4 +340,4 @@ export function DateFieldCalendar({
       </div>
     </div>
   );
-}
+};
