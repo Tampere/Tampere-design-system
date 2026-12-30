@@ -14,6 +14,7 @@ import {
   description,
   errorMessage,
   label,
+  rejectionAlert,
   visuallyHidden,
 } from '../fileSelection/fieldChrome.css.ts';
 import type { FileSelectionProps } from '../fileSelection/types.ts';
@@ -118,11 +119,8 @@ export const FileInput = ({
       id={fieldId}
       label={inputLabel}
       description={helperText}
-      // The key replaces the text on every rejection: a repeated, identical
-      // message would otherwise leave the DOM unchanged and not be announced.
-      error={showsRejection ? <span key={rejectionCount}>{message}</span> : message}
-      // Rejections only, so a consumer `error` isn't announced on mount (#224).
-      errorProps={showsRejection ? { role: 'alert' } : undefined}
+      // Outside the alert below, so a consumer `error` isn't announced on mount (#224).
+      error={error}
       unstyled
       classNames={{
         root,
@@ -205,6 +203,17 @@ export const FileInput = ({
         disabled={disabled}
         onEmptied={() => buttonRef.current?.focus()}
       />
+      {/* Always rendered: some screen readers miss an alert that is added together
+          with its text. */}
+      <div role="alert" className={rejectionAlert}>
+        {showsRejection && (
+          // The key replaces the text on every rejection: a repeated, identical
+          // message would otherwise leave the DOM unchanged and not be announced.
+          <p key={rejectionCount} id={errorId} className={errorMessage}>
+            {derivedMessage}
+          </p>
+        )}
+      </div>
     </Input.Wrapper>
   );
 };

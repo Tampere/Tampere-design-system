@@ -16,6 +16,7 @@ import {
   description,
   errorMessage,
   label,
+  rejectionAlert,
   visuallyHidden,
 } from '../fileSelection/fieldChrome.css.ts';
 import type { FileSelectionProps } from '../fileSelection/types.ts';
@@ -191,9 +192,7 @@ export const Dropzone = ({
       id={fieldId}
       label={inputLabel}
       description={helperText}
-      // See FileInput.tsx for why the rejection text is keyed and alone gets the role.
-      error={showsRejection ? <span key={rejectionCount}>{message}</span> : message}
-      errorProps={showsRejection ? { role: 'alert' } : undefined}
+      error={error}
       unstyled
       classNames={{
         root,
@@ -318,6 +317,15 @@ export const Dropzone = ({
         disabled={disabled}
         onEmptied={() => buttonRef.current?.focus()}
       />
+      {/* See FileInput.tsx for why the alert is always rendered, its text is keyed,
+          and a consumer `error` stays out of it. */}
+      <div role="alert" className={rejectionAlert}>
+        {showsRejection && (
+          <p key={rejectionCount} id={errorId} className={errorMessage}>
+            {derivedMessage}
+          </p>
+        )}
+      </div>
     </Input.Wrapper>
   );
 };

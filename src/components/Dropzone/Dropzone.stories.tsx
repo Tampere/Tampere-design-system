@@ -666,11 +666,21 @@ export const RejectionIsAnnounced: Story = {
   args: { accept: 'application/pdf' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+    // The alert must be there before its text, or some screen readers miss the first one.
+    const alert = canvas.getByRole('alert');
+    await expect(alert).toBeEmptyDOMElement();
+    // Empty, it must not add a gap below the control.
+    const root = alert.parentElement!;
+    const { height } = root.getBoundingClientRect();
+    alert.style.display = 'none';
+    await expect(root.getBoundingClientRect().height).toBe(height);
+    alert.style.display = '';
 
     injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
-    const alert = await canvas.findByRole('alert');
-    await expect(alert).toHaveTextContent('Tiedostomuotoa ei tueta');
+    await waitFor(() => expect(alert).toHaveTextContent('Tiedostomuotoa ei tueta'));
+    await expect(
+      canvas.getByRole('button', { name: /Valitse tiedostoja/ })
+    ).toHaveAccessibleDescription(expect.stringContaining('Tiedostomuotoa ei tueta'));
     await expect(canvas.getAllByText('Tiedostomuotoa ei tueta')).toHaveLength(1);
 
     // The same message again must still change the DOM, or it is not announced.
@@ -681,7 +691,8 @@ export const RejectionIsAnnounced: Story = {
     await expect(alert).toHaveTextContent(/^Tiedostomuotoa ei tueta$/);
 
     await userEvent.upload(hiddenInput(canvasElement), makeFile('ok.pdf'));
-    await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
+    await waitFor(() => expect(alert).toBeEmptyDOMElement());
+    await expect(canvas.getByRole('alert')).toBe(alert);
   },
 };
 
@@ -690,10 +701,10 @@ export const ConsumerErrorIsNotAnnounced: Story = {
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByText('Lataus epäonnistui')).toBeInTheDocument();
-    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('alert')).toBeEmptyDOMElement();
 
     injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
     await waitFor(() => expect(args.onReject).toHaveBeenCalled());
-    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+    await expect(canvas.getByRole('alert')).toBeEmptyDOMElement();
   },
 };

@@ -61,6 +61,12 @@ export const errorMessage = style({
   letterSpacing: font.letterSpacing,
 });
 
+// Out of the flow while empty, or it would add one of the root's flex gaps.
+// `display: none` would also hide it from screen readers.
+export const rejectionAlert = style({
+  selectors: { '&:empty': { position: 'absolute' } },
+});
+
 // Screen-reader-only text — visually hidden but still announced. Mirrors
 // TextLink.css.ts's/DateField.css.ts's `visuallyHidden` (no shared helper
 // exists yet). Shared here between FileInput and Dropzone, which both need
