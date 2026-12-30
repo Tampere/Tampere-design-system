@@ -145,6 +145,12 @@ export const Multiple: Story = {
   },
 };
 
+// No play function, so the rejection can be tried by hand with a screen reader (#224).
+// Add `tags: ['dev']` to show it in the sidebar.
+export const TooLargeFile: Story = {
+  args: { helperText: 'Tiedoston enimmäiskoko on 1 kB', maxSize: 1024 },
+};
+
 export const DroppingFilesSelectsThem: Story = {
   args: { multiple: true, onChange: fn() },
   play: async ({ canvasElement, args }) => {
