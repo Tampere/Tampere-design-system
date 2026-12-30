@@ -105,7 +105,7 @@ export interface DateFieldProps {
   classNames?: Partial<DateFieldClassNames>;
 }
 
-export function DateField({
+export const DateField = ({
   value,
   onChange,
   label,
@@ -132,7 +132,7 @@ export function DateField({
   cancelLabel = 'Peruuta',
   confirmLabel = 'Valitse',
   classNames,
-}: DateFieldProps) {
+}: DateFieldProps) => {
   const isControlled = value !== undefined;
   const [internalCommitted, setInternalCommitted] = useState<Date | null>(null);
   const rawCommitted = isControlled ? (value ?? null) : internalCommitted;
@@ -496,4 +496,4 @@ export function DateField({
       </Popover.Dropdown>
     </Popover>
   );
-}
+};
