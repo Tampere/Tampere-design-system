@@ -35,12 +35,18 @@ export const triggerIcon = style({
   height: 'auto',
 });
 
+// Below 334px the calendar (329px + Mantine's 5px screen margin) no longer fits, and Figma's
+// 320 frame is itself 330px wide. Only there, the side padding and the header gap are smaller
+// than in Figma (#279). Not a token: the xs/sm tiers would change screens where it fits.
+const narrowScreen = '(max-width: 333px)';
+
 // Dropdown surface. Outer padding scales with the breakpoint (Figma Spacing/Medium, 24→16).
 export const popoverContent = style({
   background: background.default,
   border: `${strokeWeight} solid ${divider}`,
   boxShadow: `0 4px 12px ${dropShadow}`,
   padding: datePicker.padding,
+  '@media': { [narrowScreen]: { paddingInline: spacing['1,5'] } },
 });
 
 // Header, grid and footer stack vertically with a Spacing/Medium gap (responsive 24→16).
@@ -55,6 +61,7 @@ export const calendarHeader = style({
   alignItems: 'center',
   // Figma Header gap = Spacing/1,5 (12px, fixed across breakpoints).
   gap: datePicker.headerGap,
+  '@media': { [narrowScreen]: { gap: spacing['0,5'] } },
 });
 
 export const calendarHeaderSelects = style({

@@ -1450,6 +1450,69 @@ export const OpensAboveWhenItFitsOnlyThere: Story = {
   },
 };
 
+// #279 (WCAG 1.4.10).
+export const CalendarFitsNarrowScreen: Story = {
+  args: { value: new Date(2025, 6, 16) },
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(320, 900);
+      await document.fonts.ready;
+      const dropdown = await openCalendarDropdown(canvasElement);
+      const root = document.documentElement;
+
+      await waitFor(() => expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth));
+      const { left, right } = dropdown.getBoundingClientRect();
+      await expect(left).toBeGreaterThanOrEqual(0);
+      await expect(right).toBeLessThanOrEqual(root.clientWidth);
+
+      // A select is as wide as its longest option unless something squeezes it, so its
+      // unconstrained width shows whether a month name is cut off.
+      const monthSelect = within(dropdown).getByLabelText('Kuukausi');
+      const clone = monthSelect.cloneNode(true) as HTMLElement;
+      clone.style.position = 'absolute';
+      clone.style.width = 'max-content';
+      monthSelect.parentElement!.append(clone);
+      const naturalWidth = clone.getBoundingClientRect().width;
+      clone.remove();
+      await expect(monthSelect.getBoundingClientRect().width).toBeGreaterThanOrEqual(naturalWidth);
+
+      // Nothing in the header or footer sticks out over the calendar's padding.
+      const calendar = within(dropdown).getByTestId('date-field-calendar');
+      await expect(calendar.scrollWidth).toBeLessThanOrEqual(calendar.clientWidth);
+
+      for (const control of dropdown.querySelectorAll('button, select')) {
+        const { width, height } = control.getBoundingClientRect();
+        if (width === 0) continue; // Mantine's own header, hidden with display: none.
+        await expect(width).toBeGreaterThanOrEqual(24);
+        await expect(height).toBeGreaterThanOrEqual(24);
+      }
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
+// The narrow layout starts only where the regular one stops fitting.
+export const CalendarKeepsRegularLayoutWhereItFits: Story = {
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(334, 900);
+      await document.fonts.ready;
+      const dropdown = await openCalendarDropdown(canvasElement);
+      const root = document.documentElement;
+
+      await expect(getComputedStyle(dropdown).paddingLeft).toBe('16px');
+      const header = within(dropdown).getByTestId('date-field-calendar').firstElementChild!;
+      await expect(getComputedStyle(header).columnGap).toBe('12px');
+      await waitFor(() => expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth));
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
 // #227: weekday, and the partitive month Finnish uses in a full date.
 export const DayButtonsHaveFullFinnishDateAsName: Story = {
   args: { value: new Date(2026, 9, 12) },

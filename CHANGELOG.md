@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **A click on a checkbox, button, link or other control inside a selectable `TableRow` no longer toggles the row's selection**, so a checkbox in the row can change it without toggling twice. Clicking elsewhere on the row still toggles it. Give every selectable row a checkbox or button that changes the selection itself, because a click on the row works only with a mouse. If your row's checkbox relied on the row's `onSelectedChange`, give it an `onChange` of its own ([#221](https://github.com/Tampere/Tampere-design-system/issues/221)).
 - **Visual: `CalendarIcon`, `HomeIcon`, `LoginIcon` and `ReadspeakerIcon` are now square like the other icons.** At their default size they rendered up to 3px too short or 1px too tall. `CalendarIcon` was also 2px too short in `DateField`, and `AppHeader`'s login icon is now drawn slightly larger. `EditIcon` and `LogoutIcon` are no longer cut off at the edges ([#256](https://github.com/Tampere/Tampere-design-system/issues/256)).
 - **`DateField`'s calendar no longer opens above the top of the page**, where it couldn't be scrolled into view. It opens above the field only when it fits there ([#228](https://github.com/Tampere/Tampere-design-system/issues/228)).
+- **`DateField`'s calendar fits a 320px wide screen.** It used to make the page scroll sideways ([#279](https://github.com/Tampere/Tampere-design-system/issues/279)).
 
 ## [1.0.2] - 2026-12-22
 
