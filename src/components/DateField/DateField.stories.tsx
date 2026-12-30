@@ -1374,6 +1374,82 @@ export const WidthStaysWhenClearButtonAppears: Story = {
   },
 };
 
+// Resolves once the dropdown has been positioned: Mantine places it asynchronously.
+const openCalendarDropdown = async (canvasElement: HTMLElement) => {
+  await userEvent.click(within(canvasElement).getByLabelText('Avaa kalenteri'));
+  await within(document.body).findByTestId('date-field-calendar');
+  const dropdown = document.querySelector<HTMLElement>(`.${popoverContent}`)!;
+  await waitFor(() => expect(dropdown.getBoundingClientRect().width).toBeGreaterThan(0));
+  await waitFor(() => expect(dropdown.style.top).not.toBe(''));
+  await Promise.all(dropdown.getAnimations().map((animation) => animation.finished));
+  return dropdown;
+};
+
+// #228: with too little room on both sides, the calendar opened above the page's top edge,
+// where it can't be scrolled into view.
+export const OpensBelowWhenItFitsOnNeitherSide: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ paddingTop: 400 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(1280, 900);
+      const dropdown = await openCalendarDropdown(canvasElement);
+      const field = within(canvasElement).getByTestId('date-field');
+
+      await waitFor(() =>
+        expect(dropdown.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+          field.getBoundingClientRect().bottom
+        )
+      );
+      // The page has grown, so scrolling reaches the calendar's bottom edge.
+      await expect(dropdown.getBoundingClientRect().bottom + window.scrollY).toBeLessThanOrEqual(
+        document.documentElement.scrollHeight
+      );
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
+export const OpensAboveWhenItFitsOnlyThere: Story = {
+  decorators: [
+    (Story) => (
+      <div style={{ paddingTop: 700 }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const field = within(canvasElement).getByTestId('date-field');
+    try {
+      // At 320px the calendar is wider than the field, which must not stop it from flipping.
+      for (const width of [1280, 320]) {
+        await page.viewport(width, 900);
+        const dropdown = await openCalendarDropdown(canvasElement);
+
+        await waitFor(() =>
+          expect(dropdown.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+            field.getBoundingClientRect().top
+          )
+        );
+        await expect(dropdown.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+      }
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
 // #227: weekday, and the partitive month Finnish uses in a full date.
 export const DayButtonsHaveFullFinnishDateAsName: Story = {
   args: { value: new Date(2026, 9, 12) },

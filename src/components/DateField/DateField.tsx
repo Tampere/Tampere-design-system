@@ -399,6 +399,10 @@ export const DateField = ({
         if (!opened) closeCalendar();
       }}
       position="bottom-end"
+      // Open above only when the calendar fits there. By default Mantine picks the side with the
+      // least overflow, which can be above the page's top edge, out of scrolling reach (#228).
+      // `crossAxis: false`: too little width must not stop a flip, `shift` handles that axis.
+      middlewares={{ flip: { crossAxis: false, fallbackStrategy: 'initialPlacement' } }}
       // Mantine would otherwise add its own role="dialog" to the dropdown and
       // aria-haspopup/expanded/controls to the (non-interactive) target wrapper,
       // producing a second, unnamed dialog. We own these roles instead: the
