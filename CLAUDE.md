@@ -109,6 +109,7 @@ Consumers must wrap their app in `<ThemeProvider>` (wraps `MantineProvider`), wh
 
 - Follow the existing style and conventions already present in the project (formatting, naming, file structure, patterns) over any generic default. Where the project doesn't already establish a convention, follow general best practices for the language in use.
 - Follow TypeScript + React best practices; use strong typing (avoid `any` when possible).
+- Write components as `const` arrow functions in PascalCase (`export const Pagination = ({ … }: Props) => { … }`), and everything else that computes or does something — helpers, hooks — as `function` declarations in camelCase (`function formatDate(…) { … }`). Inline callbacks stay arrow functions. Not all existing code follows this yet: use it for new code, and convert existing components one at a time, not as a side effect of unrelated work.
 - Keep accessibility in mind — the project uses Storybook's a11y addon.
 - Use ESLint (`npm run eslint`) and Prettier (`npm run prettier`) — this repo's config is the source of truth over generic defaults.
 - Simplest thing that works. No new runtime dependencies — `clsx` is the only one; build on the Mantine primitives already in `peerDependencies` rather than adding a package. Keep helpers inside the component's own folder until a second component needs them, then hoist to `src/utils.ts` (how `mergeClassNames` got there); a component that grows a second concern gets a second file in its own folder first — see `DateField`/`DateFieldCalendar.tsx`.

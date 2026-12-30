@@ -4,7 +4,7 @@ import { ChevronLeftIcon } from '../../icons/ChevronLeftIcon.tsx';
 import { ChevronRightIcon } from '../../icons/ChevronRightIcon.tsx';
 import { chevronButton, list, listItem } from './Pagination.css.ts';
 
-interface Props {
+export interface Props {
   /** Accessible name for the `nav` landmark. Give each one its own if a page has several. */
   'aria-label'?: string;
   pageCount: number;
@@ -26,7 +26,7 @@ interface ListItemProps extends Pick<
   index: number;
 }
 
-function ListItem({ index, ...props }: ListItemProps) {
+const ListItem = ({ index, ...props }: ListItemProps) => {
   return (
     <List.Item key={index}>
       <UnstyledButton
@@ -43,17 +43,17 @@ function ListItem({ index, ...props }: ListItemProps) {
       </UnstyledButton>
     </List.Item>
   );
-}
+};
 
-function EllipsisItem() {
+const EllipsisItem = () => {
   return (
     <List.Item aria-hidden="true">
       <span className={listItem.root}>...</span>
     </List.Item>
   );
-}
+};
 
-export function Pagination({
+export const Pagination = ({
   'aria-label': ariaLabel = 'Sivutus',
   pageCount,
   activePageIndex,
@@ -62,7 +62,7 @@ export function Pagination({
   maxVisiblePages = 5,
   leftButtonLabel,
   rightButtonLabel,
-}: Props) {
+}: Props) => {
   const visibleMiddlePages = maxVisiblePages - 2; // First and last pages are always shown
   const visibleLeftOfActive = Math.floor(visibleMiddlePages / 2);
   const visibleRightOfActive = Math.max(
@@ -140,4 +140,4 @@ export function Pagination({
       </IconButton>
     </Flex>
   );
-}
+};

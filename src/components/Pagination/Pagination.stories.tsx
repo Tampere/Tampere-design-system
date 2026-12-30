@@ -184,7 +184,9 @@ export const EllipsesAreHiddenFromScreenReaders: Story = {
 };
 
 // `vitest/browser` only resolves inside browser-mode test runs, so it is imported dynamically.
-const trustedUserEvent = async () => (await import('vitest/browser')).userEvent;
+async function trustedUserEvent() {
+  return (await import('vitest/browser')).userEvent;
+}
 
 const boundaryStory = {
   args: { pageCount: 3, activePageIndex: 1, onPageChange: fn() },
