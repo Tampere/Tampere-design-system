@@ -675,6 +675,7 @@ export const RejectionIsAnnounced: Story = {
     // The alert must be there before its text, or some screen readers miss the first one.
     const alert = canvas.getByRole('alert');
     await expect(alert).toBeEmptyDOMElement();
+    await expect(alert).toHaveAttribute('aria-atomic', 'true');
     // Empty, it must not add a gap below the control.
     const root = alert.parentElement!;
     const { height } = root.getBoundingClientRect();

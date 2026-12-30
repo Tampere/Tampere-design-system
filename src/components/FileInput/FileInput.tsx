@@ -204,8 +204,9 @@ export const FileInput = ({
         onEmptied={() => buttonRef.current?.focus()}
       />
       {/* Always rendered: some screen readers miss an alert that is added together
-          with its text. */}
-      <div role="alert" className={rejectionAlert}>
+          with its text. The role implies `aria-atomic`, but VoiceOver on iOS needs it
+          set to read a second rejection (WCAG technique ARIA19). */}
+      <div role="alert" aria-atomic="true" className={rejectionAlert}>
         {showsRejection && (
           // The key replaces the text on every rejection: a repeated, identical
           // message would otherwise leave the DOM unchanged and not be announced.

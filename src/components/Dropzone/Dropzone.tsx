@@ -317,9 +317,9 @@ export const Dropzone = ({
         disabled={disabled}
         onEmptied={() => buttonRef.current?.focus()}
       />
-      {/* See FileInput.tsx for why the alert is always rendered, its text is keyed,
-          and a consumer `error` stays out of it. */}
-      <div role="alert" className={rejectionAlert}>
+      {/* See FileInput.tsx for why the alert is always rendered and `aria-atomic`, its
+          text is keyed, and a consumer `error` stays out of it. */}
+      <div role="alert" aria-atomic="true" className={rejectionAlert}>
         {showsRejection && (
           <p key={rejectionCount} id={errorId} className={errorMessage}>
             {derivedMessage}
