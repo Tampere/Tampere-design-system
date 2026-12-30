@@ -47,9 +47,10 @@ export interface DropzoneProps extends FileSelectionProps {
  * ends in a clear error message instead. `unmappedExtensions` lets the caller
  * warn about that silent, dev-visible-only degradation.
  */
-const toMimeList = (
-  accept?: string
-): { mimeTypes: string[] | undefined; unmappedExtensions: string[] } => {
+function toMimeList(accept?: string): {
+  mimeTypes: string[] | undefined;
+  unmappedExtensions: string[];
+} {
   if (!accept) return { mimeTypes: undefined, unmappedExtensions: [] };
   const entries = accept
     .split(',')
@@ -74,7 +75,7 @@ const toMimeList = (
       unmappedExtensions.length === 0 && mimeTypes.length > 0 ? [...new Set(mimeTypes)] : undefined,
     unmappedExtensions,
   };
-};
+}
 
 /**
  * The recommended TREDS upload control: a drop area with a picker button.
