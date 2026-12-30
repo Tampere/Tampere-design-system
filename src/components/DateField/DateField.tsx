@@ -42,19 +42,24 @@ const CALENDAR_OFFSET = 8;
 
 type CalendarPosition = 'bottom-end' | 'top-end';
 
-// The side with more visible space, but above only if the page has room for the calendar there:
-// anything past the page's top edge can't be scrolled into view (#228).
-function getCalendarPosition(field: HTMLElement, calendar: HTMLElement): CalendarPosition {
+// The side with more visible space, unless the page ends before the calendar would fit there.
+// If it fits on neither side, it goes below: the page grows downwards to make room, but
+// anything past its top edge can't be scrolled into view (#228).
+function getCalendarPosition(
+  field: HTMLElement,
+  calendar: HTMLElement,
+  pageHeight: number
+): CalendarPosition {
   const { top, bottom } = field.getBoundingClientRect();
-  const hasMoreSpaceAbove = top > document.documentElement.clientHeight - bottom;
 
   // Months take 4–6 rows, so leave room for the user to move to a taller one.
   const weeks = calendar.querySelectorAll('tbody tr');
   const missingWeeksHeight = (6 - weeks.length) * (weeks[0]?.getBoundingClientRect().height ?? 0);
   const heightNeeded = calendar.offsetHeight + missingWeeksHeight + CALENDAR_OFFSET;
-  const fitsAbove = top + window.scrollY >= heightNeeded;
 
-  return hasMoreSpaceAbove && fitsAbove ? 'top-end' : 'bottom-end';
+  if (top + window.scrollY < heightNeeded) return 'bottom-end';
+  if (pageHeight - (bottom + window.scrollY) < heightNeeded) return 'top-end';
+  return top > document.documentElement.clientHeight - bottom ? 'top-end' : 'bottom-end';
 }
 
 // The calendar is either closed, or open with its own staged date and visible
@@ -185,6 +190,7 @@ export const DateField = ({
   const calendarButtonRef = useRef<HTMLButtonElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const pageHeightRef = useRef(0);
   const dialogRef = useRef<HTMLDivElement>(null);
   const isInputFocusedRef = useRef(false);
   const dialogId = useId();
@@ -247,6 +253,8 @@ export const DateField = ({
   }
 
   function openCalendar() {
+    // Measured before the calendar is in the DOM, because it can make the page taller.
+    pageHeightRef.current = document.documentElement.scrollHeight;
     const staged = committedDate;
     const month = committedDate ?? new Date();
     setSession({ open: true, staged, month });
@@ -255,7 +263,9 @@ export const DateField = ({
 
   function updateCalendarPosition() {
     if (fieldRef.current && dropdownRef.current) {
-      setCalendarPosition(getCalendarPosition(fieldRef.current, dropdownRef.current));
+      setCalendarPosition(
+        getCalendarPosition(fieldRef.current, dropdownRef.current, pageHeightRef.current)
+      );
     }
   }
 

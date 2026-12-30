@@ -1435,6 +1435,29 @@ export const OpensBelowWhenPageHasNoRoomAbove: Story = {
   },
 };
 
+// There is more visible space below, but the page ends before the calendar would fit there.
+export const OpensAboveWhenPageHasNoRoomBelow: Story = {
+  decorators: withPageAround(1000, 400),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(1280, 720);
+      const pageHeight = document.documentElement.scrollHeight;
+      await scrollPageTo(pageHeight);
+      const field = within(canvasElement).getByTestId('date-field').getBoundingClientRect();
+      await expect(window.innerHeight - field.bottom).toBeGreaterThan(field.top);
+
+      const dropdown = await openCalendarDropdown(canvasElement);
+
+      await expect(getSide(canvasElement, dropdown)).toBe('above');
+      await expectWhollyVisible(dropdown);
+      await expect(document.documentElement.scrollHeight).toBe(pageHeight);
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
 export const OpensOnSideWithMoreSpace: Story = {
   decorators: withPageAround(1000, 1000),
   play: async ({ canvasElement }) => {
