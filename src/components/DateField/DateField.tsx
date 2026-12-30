@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FocusTrap, Popover } from '@mantine/core';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat.js';
@@ -263,18 +264,22 @@ export const DateField = ({
 
   function updateCalendarPosition() {
     if (fieldRef.current && dropdownRef.current) {
-      setCalendarPosition(
-        getCalendarPosition(fieldRef.current, dropdownRef.current, pageHeightRef.current)
+      const position = getCalendarPosition(
+        fieldRef.current,
+        dropdownRef.current,
+        pageHeightRef.current
       );
+      // Rendered at once, so the calendar has moved by the frame that scrolls to it.
+      flushSync(() => setCalendarPosition(position));
     }
   }
 
   function scrollToCalendar() {
-    dropdownRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // `instant` overrides a `scroll-behavior: smooth` on the consumer's page.
+    const options = { block: 'nearest', inline: 'nearest', behavior: 'instant' } as const;
+    dropdownRef.current?.scrollIntoView(options);
     // On a screen too short for the whole calendar, at least the focused day must show.
-    dialogRef.current
-      ?.querySelector(':focus')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    dialogRef.current?.querySelector(':focus')?.scrollIntoView(options);
   }
 
   function closeCalendar() {
@@ -454,9 +459,11 @@ export const DateField = ({
       // out of view, which is unavoidable on a short or zoomed screen.
       hideDetached={false}
       transitionProps={{
-        // Runs when the calendar is in the DOM but still transparent, so it can be measured.
-        onEnter: updateCalendarPosition,
-        onEntered: scrollToCalendar,
+        // With reduced motion, Mantine calls both at once, before the calendar is in the DOM.
+        // It is there, still transparent if it fades in, on the next frame, and in place on
+        // the one after.
+        onEnter: () => requestAnimationFrame(updateCalendarPosition),
+        onEntered: () => requestAnimationFrame(() => requestAnimationFrame(scrollToCalendar)),
       }}
       // Mantine would otherwise add its own role="dialog" to the dropdown and
       // aria-haspopup/expanded/controls to the (non-interactive) target wrapper,

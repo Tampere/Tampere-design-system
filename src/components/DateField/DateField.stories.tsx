@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Decorator, Meta, StoryObj } from '@storybook/react-vite';
 import { within, userEvent, waitFor, fireEvent } from '@storybook/testing-library';
 import { expect, fn } from 'storybook/test';
 import dayjs from 'dayjs';
 import { DateField } from './DateField';
+import { ThemeProvider } from '../ThemeProvider';
 import { dayCellOutsideMonth, dayCellDisabled, popoverContent } from './DateField.css.ts';
 import { vars, getTheme } from '../../theme';
 
@@ -1409,7 +1410,7 @@ const expectWhollyVisible = async (dropdown: HTMLElement) => {
   await expect(bottom).toBeLessThanOrEqual(window.innerHeight);
 };
 
-const withPageAround = (above: number, below: number): Story['decorators'] => [
+const withPageAround = (above: number, below: number): Decorator[] => [
   (Story) => (
     <div style={{ paddingTop: above, paddingBottom: below }}>
       <Story />
@@ -1503,6 +1504,71 @@ export const StaysOnItsSideWhileScrolling: Story = {
       for (const scrollTop of [500, 200, 900]) {
         await scrollPageTo(scrollTop);
         await expect(getSide(canvasElement, below)).toBe('below');
+      }
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
+// A consumer's smooth scrolling must not animate the scroll to the calendar.
+export const ScrollsInstantlyOnSmoothScrollingPage: Story = {
+  decorators: withPageAround(1000, 1000),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    const root = document.documentElement;
+    try {
+      await page.viewport(1280, 900);
+      await scrollPageTo(700);
+      root.style.scrollBehavior = 'smooth';
+      const dropdown = await openCalendarDropdown(canvasElement);
+
+      await expectWhollyVisible(dropdown);
+      const { scrollY } = window;
+      await expect(scrollY).toBeGreaterThan(700);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await expect(window.scrollY).toBe(scrollY);
+    } finally {
+      root.style.scrollBehavior = '';
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
+// Without a fade-in, Mantine calls `onEnter` and `onEntered` before the calendar is in the DOM.
+export const OpensInPlaceWithReducedMotion: Story = {
+  decorators: [
+    ...withPageAround(1000, 1000),
+    (Story) => (
+      <ThemeProvider theme={{ respectReducedMotion: true }}>
+        <Story />
+      </ThemeProvider>
+    ),
+  ],
+  beforeEach: () => {
+    const { matchMedia } = window;
+    window.matchMedia = (query) =>
+      matchMedia.call(window, query.includes('prefers-reduced-motion') ? 'all' : query);
+    return () => {
+      window.matchMedia = matchMedia;
+    };
+  },
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(1280, 900);
+      // The first opening mounts the calendar later than the others, so each side is tried twice.
+      for (const [scrollTop, side] of [
+        [500, 'above'],
+        [700, 'below'],
+        [500, 'above'],
+        [700, 'below'],
+      ] as const) {
+        await scrollPageTo(scrollTop);
+        const dropdown = await openCalendarDropdown(canvasElement);
+        await expect(getSide(canvasElement, dropdown)).toBe(side);
+        await expectWhollyVisible(dropdown);
+        await closeCalendarDropdown(dropdown);
       }
     } finally {
       await page.viewport(1280, 720);
