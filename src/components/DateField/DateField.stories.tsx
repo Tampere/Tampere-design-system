@@ -1374,76 +1374,138 @@ export const WidthStaysWhenClearButtonAppears: Story = {
   },
 };
 
-// Resolves once the dropdown has been positioned: Mantine places it asynchronously.
+// Resolves once the calendar is on its side of the field and the page has scrolled to it,
+// which happens when the fade-in ends.
 const openCalendarDropdown = async (canvasElement: HTMLElement) => {
   await userEvent.click(within(canvasElement).getByLabelText('Avaa kalenteri'));
   await within(document.body).findByTestId('date-field-calendar');
   const dropdown = document.querySelector<HTMLElement>(`.${popoverContent}`)!;
-  await waitFor(() => expect(dropdown.getBoundingClientRect().width).toBeGreaterThan(0));
-  await waitFor(() => expect(dropdown.style.top).not.toBe(''));
-  await Promise.all(dropdown.getAnimations().map((animation) => animation.finished));
+  await waitFor(() => expect(getComputedStyle(dropdown).opacity).toBe('1'));
+  await new Promise((resolve) => setTimeout(resolve, 100));
   return dropdown;
 };
 
-// #228: with too little room on both sides, the calendar opened above the page's top edge,
-// where it can't be scrolled into view.
-export const OpensBelowWhenItFitsOnNeitherSide: Story = {
-  decorators: [
-    (Story) => (
-      <div style={{ paddingTop: 400 }}>
-        <Story />
-      </div>
-    ),
-  ],
+const closeCalendarDropdown = async (dropdown: HTMLElement) => {
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+};
+
+const scrollPageTo = async (top: number) => {
+  window.scrollTo(0, top);
+  // Two frames: the scroll event, then Mantine's repositioning.
+  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+};
+
+const getSide = (canvasElement: HTMLElement, dropdown: HTMLElement) => {
+  const field = within(canvasElement).getByTestId('date-field').getBoundingClientRect();
+  const calendar = dropdown.getBoundingClientRect();
+  if (calendar.top >= field.bottom) return 'below';
+  return calendar.bottom <= field.top ? 'above' : 'overlapping';
+};
+
+const expectWhollyVisible = async (dropdown: HTMLElement) => {
+  const { top, bottom } = dropdown.getBoundingClientRect();
+  await expect(top).toBeGreaterThanOrEqual(0);
+  await expect(bottom).toBeLessThanOrEqual(window.innerHeight);
+};
+
+const withPageAround = (above: number, below: number): Story['decorators'] => [
+  (Story) => (
+    <div style={{ paddingTop: above, paddingBottom: below }}>
+      <Story />
+    </div>
+  ),
+];
+
+// #228: there is more space above, but the calendar would go past the page's top edge, where
+// it can't be scrolled into view.
+export const OpensBelowWhenPageHasNoRoomAbove: Story = {
+  decorators: withPageAround(400, 0),
   play: async ({ canvasElement }) => {
     const { page } = await import('@vitest/browser/context');
     try {
       await page.viewport(1280, 900);
       const dropdown = await openCalendarDropdown(canvasElement);
-      const field = within(canvasElement).getByTestId('date-field');
 
-      await waitFor(() =>
-        expect(dropdown.getBoundingClientRect().top).toBeGreaterThanOrEqual(
-          field.getBoundingClientRect().bottom
-        )
-      );
-      // The page has grown, so scrolling reaches the calendar's bottom edge.
-      await expect(dropdown.getBoundingClientRect().bottom + window.scrollY).toBeLessThanOrEqual(
-        document.documentElement.scrollHeight
-      );
+      await expect(getSide(canvasElement, dropdown)).toBe('below');
+      await expectWhollyVisible(dropdown);
     } finally {
       await page.viewport(1280, 720);
     }
   },
 };
 
-export const OpensAboveWhenItFitsOnlyThere: Story = {
-  decorators: [
-    (Story) => (
-      <div style={{ paddingTop: 700 }}>
-        <Story />
-      </div>
-    ),
-  ],
+export const OpensOnSideWithMoreSpace: Story = {
+  decorators: withPageAround(1000, 1000),
   play: async ({ canvasElement }) => {
     const { page } = await import('@vitest/browser/context');
-    const field = within(canvasElement).getByTestId('date-field');
     try {
-      // At 320px the calendar is wider than the field, which must not stop it from flipping.
       for (const width of [1280, 320]) {
         await page.viewport(width, 900);
-        const dropdown = await openCalendarDropdown(canvasElement);
-
-        await waitFor(() =>
-          expect(dropdown.getBoundingClientRect().bottom).toBeLessThanOrEqual(
-            field.getBoundingClientRect().top
-          )
-        );
-        await expect(dropdown.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
-
-        await userEvent.keyboard('{Escape}');
-        await waitFor(() => expect(dropdown).not.toBeInTheDocument());
+        // Neither side has room for the whole calendar in the 1280px layout, so the page scrolls.
+        for (const [scrollTop, side] of [
+          [500, 'above'],
+          [700, 'below'],
+        ] as const) {
+          await scrollPageTo(scrollTop);
+          const dropdown = await openCalendarDropdown(canvasElement);
+          await expect(getSide(canvasElement, dropdown)).toBe(side);
+          await expectWhollyVisible(dropdown);
+          await closeCalendarDropdown(dropdown);
+        }
       }
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
+export const StaysOnItsSideWhileScrolling: Story = {
+  decorators: withPageAround(1000, 1000),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(1280, 900);
+
+      await scrollPageTo(200);
+      const above = await openCalendarDropdown(canvasElement);
+      for (const scrollTop of [500, 900, 200]) {
+        await scrollPageTo(scrollTop);
+        await expect(getSide(canvasElement, above)).toBe('above');
+      }
+      await closeCalendarDropdown(above);
+
+      await scrollPageTo(900);
+      const below = await openCalendarDropdown(canvasElement);
+      for (const scrollTop of [500, 200, 900]) {
+        await scrollPageTo(scrollTop);
+        await expect(getSide(canvasElement, below)).toBe('below');
+      }
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
+// 1280 × 1024 at 400% zoom. The field scrolls out of view, which must not hide the calendar.
+export const CalendarStaysUsableOnShortScreen: Story = {
+  args: { value: new Date(2025, 6, 28) },
+  decorators: withPageAround(100, 0),
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await page.viewport(320, 256);
+      const dropdown = await openCalendarDropdown(canvasElement);
+
+      const focused = document.activeElement as HTMLElement;
+      await expect(dropdown).toContainElement(focused);
+      const { top, bottom } = focused.getBoundingClientRect();
+      await expect(top).toBeGreaterThanOrEqual(0);
+      await expect(bottom).toBeLessThanOrEqual(window.innerHeight);
+
+      await scrollPageTo(document.documentElement.scrollHeight);
+      await expect(within(dropdown).getByRole('button', { name: 'Valitse' })).toBeVisible();
+      await expect(dropdown.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     } finally {
       await page.viewport(1280, 720);
     }

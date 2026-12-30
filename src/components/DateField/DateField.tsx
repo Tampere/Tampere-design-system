@@ -37,6 +37,26 @@ function isInRange(date: Date, min?: Date, max?: Date): boolean {
   return true;
 }
 
+// Gap between the field and the calendar, in px.
+const CALENDAR_OFFSET = 8;
+
+type CalendarPosition = 'bottom-end' | 'top-end';
+
+// The side with more visible space, but above only if the page has room for the calendar there:
+// anything past the page's top edge can't be scrolled into view (#228).
+function getCalendarPosition(field: HTMLElement, calendar: HTMLElement): CalendarPosition {
+  const { top, bottom } = field.getBoundingClientRect();
+  const hasMoreSpaceAbove = top > document.documentElement.clientHeight - bottom;
+
+  // Months take 4–6 rows, so leave room for the user to move to a taller one.
+  const weeks = calendar.querySelectorAll('tbody tr');
+  const missingWeeksHeight = (6 - weeks.length) * (weeks[0]?.getBoundingClientRect().height ?? 0);
+  const heightNeeded = calendar.offsetHeight + missingWeeksHeight + CALENDAR_OFFSET;
+  const fitsAbove = top + window.scrollY >= heightNeeded;
+
+  return hasMoreSpaceAbove && fitsAbove ? 'top-end' : 'bottom-end';
+}
+
 // The calendar is either closed, or open with its own staged date and visible
 // month — modelling this as one discriminated union (rather than three
 // independent booleans/dates) makes "staged a date while closed" a type error
@@ -156,12 +176,15 @@ export const DateField = ({
     staged: null,
     month: new Date(),
   });
+  const [calendarPosition, setCalendarPosition] = useState<CalendarPosition>('bottom-end');
   const [liveMessage, setLiveMessage] = useState('');
   // Validation error for the typed text. The consumer-supplied `error` prop, when
   // present, takes precedence over this internal one.
   const [internalError, setInternalError] = useState<string | null>(null);
 
   const calendarButtonRef = useRef<HTMLButtonElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const dropdownRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const isInputFocusedRef = useRef(false);
   const dialogId = useId();
@@ -228,6 +251,20 @@ export const DateField = ({
     const month = committedDate ?? new Date();
     setSession({ open: true, staged, month });
     setLastSession({ staged, month });
+  }
+
+  function updateCalendarPosition() {
+    if (fieldRef.current && dropdownRef.current) {
+      setCalendarPosition(getCalendarPosition(fieldRef.current, dropdownRef.current));
+    }
+  }
+
+  function scrollToCalendar() {
+    dropdownRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    // On a screen too short for the whole calendar, at least the focused day must show.
+    dialogRef.current
+      ?.querySelector(':focus')
+      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   function closeCalendar() {
@@ -398,11 +435,19 @@ export const DateField = ({
       onChange={(opened) => {
         if (!opened) closeCalendar();
       }}
-      position="bottom-end"
-      // Open above only when the calendar fits there. By default Mantine picks the side with the
-      // least overflow, which can be above the page's top edge, out of scrolling reach (#228).
-      // `crossAxis: false`: too little width must not stop a flip, `shift` handles that axis.
-      middlewares={{ flip: { crossAxis: false, fallbackStrategy: 'initialPlacement' } }}
+      position={calendarPosition}
+      offset={CALENDAR_OFFSET}
+      // The side is chosen once per opening. Mantine's `flip` would also move an open calendar
+      // to the other side while the user scrolls.
+      middlewares={{ flip: false }}
+      // Mantine would otherwise hide the calendar, and the focus in it, when the field scrolls
+      // out of view, which is unavoidable on a short or zoomed screen.
+      hideDetached={false}
+      transitionProps={{
+        // Runs when the calendar is in the DOM but still transparent, so it can be measured.
+        onEnter: updateCalendarPosition,
+        onEntered: scrollToCalendar,
+      }}
       // Mantine would otherwise add its own role="dialog" to the dropdown and
       // aria-haspopup/expanded/controls to the (non-interactive) target wrapper,
       // producing a second, unnamed dialog. We own these roles instead: the
@@ -411,7 +456,7 @@ export const DateField = ({
       withRoles={false}
     >
       <Popover.Target>
-        <div data-testid="date-field">
+        <div ref={fieldRef} data-testid="date-field">
           <TextField
             inputLabel={label}
             {...inputAriaProps}
@@ -460,7 +505,7 @@ export const DateField = ({
           />
         </div>
       </Popover.Target>
-      <Popover.Dropdown className={cx(popoverContent, classNames?.calendar)}>
+      <Popover.Dropdown ref={dropdownRef} className={cx(popoverContent, classNames?.calendar)}>
         {/* FocusTrap clones its child and overwrites that child's `ref` prop with its
             own trap ref, so a plain `ref={dialogRef}` on the dialog <div> below would
             silently be discarded — `innerRef` is FocusTrap's documented escape hatch

@@ -46,6 +46,8 @@ export const popoverContent = style({
   border: `${strokeWeight} solid ${divider}`,
   boxShadow: `0 4px 12px ${dropShadow}`,
   padding: datePicker.padding,
+  // Keeps it off the screen's edge when it's scrolled into view on opening.
+  scrollMargin: spacing['1'],
   '@media': { [narrowScreen]: { paddingInline: spacing['1,5'] } },
 });
 
