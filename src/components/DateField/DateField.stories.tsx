@@ -1664,6 +1664,35 @@ export const CalendarKeepsRegularLayoutWhereItFits: Story = {
   },
 };
 
+export const HeaderSelectsFillTheHeader: Story = {
+  args: { value: new Date(2025, 7, 16) },
+  play: async ({ canvasElement }) => {
+    const { page } = await import('@vitest/browser/context');
+    try {
+      await document.fonts.ready;
+      for (const width of [1280, 768, 480, 334, 320]) {
+        await page.viewport(width, 900);
+        const dropdown = await openCalendarDropdown(canvasElement);
+        const calendar = within(dropdown);
+        const header = calendar.getByTestId('date-field-calendar').firstElementChild!;
+        const gap = parseFloat(getComputedStyle(header).columnGap);
+        const [previous, year, month, next] = [
+          calendar.getByLabelText('Edellinen kuukausi'),
+          calendar.getByLabelText('Vuosi'),
+          calendar.getByLabelText('Kuukausi'),
+          calendar.getByLabelText('Seuraava kuukausi'),
+        ].map((element) => element.getBoundingClientRect());
+
+        await expect(year.left - previous.right).toBeCloseTo(gap, 0);
+        await expect(next.left - month.right).toBeCloseTo(gap, 0);
+        await closeCalendarDropdown(dropdown);
+      }
+    } finally {
+      await page.viewport(1280, 720);
+    }
+  },
+};
+
 // #227: weekday, and the partitive month Finnish uses in a full date.
 export const DayButtonsHaveFullFinnishDateAsName: Story = {
   args: { value: new Date(2026, 9, 12) },

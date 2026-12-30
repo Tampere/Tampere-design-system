@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Visual: `CalendarIcon`, `HomeIcon`, `LoginIcon` and `ReadspeakerIcon` are now square like the other icons.** At their default size they rendered up to 3px too short or 1px too tall. `CalendarIcon` was also 2px too short in `DateField`, and `AppHeader`'s login icon is now drawn slightly larger. `EditIcon` and `LogoutIcon` are no longer cut off at the edges ([#256](https://github.com/Tampere/Tampere-design-system/issues/256)).
 - **`DateField`'s calendar no longer opens above the top of the page**, where it couldn't be scrolled into view. It opens on the side of the field with more space, or on the other side if the page ends before it would fit. It stays there while the user scrolls, and the page scrolls to show all of it ([#228](https://github.com/Tampere/Tampere-design-system/issues/228)).
 - **`DateField`'s calendar fits a 320px wide screen.** It used to make the page scroll sideways ([#279](https://github.com/Tampere/Tampere-design-system/issues/279)).
+- **Visual: the year and month dropdowns in `DateField`'s calendar fill the header**, as in Figma. There used to be empty space after the month ([#279](https://github.com/Tampere/Tampere-design-system/issues/279)).
 
 ## [1.0.2] - 2026-12-22
 

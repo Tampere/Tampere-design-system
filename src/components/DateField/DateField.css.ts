@@ -74,15 +74,17 @@ export const calendarHeaderSelects = style({
 });
 
 // Wraps a native <select> so the design's chevron-down icon can be overlaid on
-// the right; the wrapper hugs the select so each dropdown keeps its natural
-// width (the full month name must stay visible, never truncated).
+// the right. Both dropdowns grow to fill the header, but never shrink below their
+// natural width (the full month name must stay visible, never truncated).
 export const nativeSelectWrapper = style({
   position: 'relative',
   display: 'inline-flex',
   alignItems: 'center',
+  flex: '1 0 auto',
 });
 
 export const nativeSelect = style({
+  flex: '1 0 auto',
   // Strip the browser's default dropdown arrow so the TREDS chevron can show.
   appearance: 'none',
   // Match the shared control height so the header selects align with the field's
