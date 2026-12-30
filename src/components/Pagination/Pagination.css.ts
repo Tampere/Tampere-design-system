@@ -1,4 +1,4 @@
-import { style, styleVariants } from '@vanilla-extract/css';
+import { globalStyle, style, styleVariants } from '@vanilla-extract/css';
 import { vars } from '../../theme';
 
 const {
@@ -6,7 +6,7 @@ const {
     states,
     contrast,
     background: { disabled: backgroundDisabled },
-    components: { pagination },
+    components: { iconButton, pagination },
     focusRing,
   },
   primitives: { spacing },
@@ -15,6 +15,8 @@ const {
 export const list = style({
   display: 'flex',
   listStyleType: 'none',
+  margin: 0,
+  paddingInlineStart: 0,
   gap: spacing[1],
 });
 
@@ -71,12 +73,16 @@ export const listItem = styleVariants({
   active: [itemRoot, itemActive],
 });
 
-export const leftButton = style({
+// IconButton only styles `:disabled`. The `button` type selector makes these
+// outrank its hover, focus and active styles whatever the stylesheet order.
+export const chevronButton = style({
   width: pagination.itemWidth,
   height: pagination.itemHeight,
+  selectors: {
+    'button&[aria-disabled="true"]': { background: 'none', cursor: 'default' },
+  },
 });
 
-export const rightButton = style({
-  width: pagination.itemWidth,
-  height: pagination.itemHeight,
+globalStyle(`button${chevronButton}[aria-disabled="true"] svg path`, {
+  fill: iconButton.states.disabled,
 });

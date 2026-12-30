@@ -2,9 +2,11 @@ import { Flex, List, UnstyledButton } from '@mantine/core';
 import { IconButton } from '../IconButton/IconButton.tsx';
 import { ChevronLeftIcon } from '../../icons/ChevronLeftIcon.tsx';
 import { ChevronRightIcon } from '../../icons/ChevronRightIcon.tsx';
-import { leftButton, list, listItem, rightButton } from './Pagination.css.ts';
+import { chevronButton, list, listItem } from './Pagination.css.ts';
 
-interface Props {
+export interface Props {
+  /** Accessible name for the `nav` landmark. Give each one its own if a page has several. */
+  'aria-label'?: string;
   pageCount: number;
   activePageIndex: number;
   onPageChange: (newPageIndex: number) => void;
@@ -24,7 +26,7 @@ interface ListItemProps extends Pick<
   index: number;
 }
 
-function ListItem({ index, ...props }: ListItemProps) {
+const ListItem = ({ index, ...props }: ListItemProps) => {
   return (
     <List.Item key={index}>
       <UnstyledButton
@@ -41,17 +43,18 @@ function ListItem({ index, ...props }: ListItemProps) {
       </UnstyledButton>
     </List.Item>
   );
-}
+};
 
-function EllipsisItem() {
+const EllipsisItem = () => {
   return (
-    <List.Item>
+    <List.Item aria-hidden="true">
       <span className={listItem.root}>...</span>
     </List.Item>
   );
-}
+};
 
-export function Pagination({
+export const Pagination = ({
+  'aria-label': ariaLabel = 'Sivutus',
   pageCount,
   activePageIndex,
   onPageChange,
@@ -59,7 +62,7 @@ export function Pagination({
   maxVisiblePages = 5,
   leftButtonLabel,
   rightButtonLabel,
-}: Props) {
+}: Props) => {
   const visibleMiddlePages = maxVisiblePages - 2; // First and last pages are always shown
   const visibleLeftOfActive = Math.floor(visibleMiddlePages / 2);
   const visibleRightOfActive = Math.max(
@@ -75,15 +78,21 @@ export function Pagination({
   const displayLeftEllipsis = startPage > 1;
   const displayRightEllipsis = endPage < pageCount - 2;
 
+  const isFirstPage = activePageIndex === 0;
+  const isLastPage = activePageIndex === pageCount - 1;
+
+  // The chevrons use `aria-disabled` because `disabled` drops focus to <body> when the
+  // pressed chevron reaches the first or last page (#218).
   return (
-    <Flex component={'nav'}>
+    <Flex component={'nav'} aria-label={ariaLabel}>
       <IconButton
         aria-label={leftButtonLabel}
-        disabled={activePageIndex === 0}
+        aria-disabled={isFirstPage || undefined}
+        tabIndex={isFirstPage ? -1 : undefined}
         onClick={() => {
-          onPageChange(activePageIndex - 1);
+          if (!isFirstPage) onPageChange(activePageIndex - 1);
         }}
-        className={leftButton}
+        className={chevronButton}
         size="lg"
         variant="default"
       >
@@ -118,11 +127,12 @@ export function Pagination({
       </List>
       <IconButton
         aria-label={rightButtonLabel}
-        disabled={activePageIndex === pageCount - 1}
+        aria-disabled={isLastPage || undefined}
+        tabIndex={isLastPage ? -1 : undefined}
         onClick={() => {
-          onPageChange(activePageIndex + 1);
+          if (!isLastPage) onPageChange(activePageIndex + 1);
         }}
-        className={rightButton}
+        className={chevronButton}
         size="lg"
         variant="default"
       >
@@ -130,4 +140,4 @@ export function Pagination({
       </IconButton>
     </Flex>
   );
-}
+};
