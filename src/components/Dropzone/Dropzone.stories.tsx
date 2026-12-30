@@ -145,6 +145,12 @@ export const Multiple: Story = {
   },
 };
 
+// No play function, so the rejection can be tried by hand with a screen reader (#224).
+// Add `tags: ['dev']` to show it in the sidebar.
+export const TooLargeFile: Story = {
+  args: { helperText: 'Tiedoston enimmäiskoko on 1 kB', maxSize: 1024 },
+};
+
 export const DroppingFilesSelectsThem: Story = {
   args: { multiple: true, onChange: fn() },
   play: async ({ canvasElement, args }) => {
@@ -361,7 +367,8 @@ export const MixedDropAcceptsValidFileAndReportsRejection: Story = {
       const row = canvas.getByRole('listitem');
       await expect(within(row).getByText('ok.pdf')).toBeInTheDocument();
     });
-    await expect(canvas.getByText('Tiedostomuotoa ei tueta')).toBeInTheDocument();
+    await expect(canvas.getByRole('alert')).toHaveTextContent('Tiedostomuotoa ei tueta');
+    await expect(canvas.getByRole('status')).toHaveTextContent('1 tiedosto valittu');
     await expect(args.onChange).toHaveBeenCalled();
     await expect(args.onReject).toHaveBeenCalled();
   },
@@ -658,5 +665,53 @@ export const ExtensionMimeTypesTableIsWellFormed: Story = {
     await expect(extensionMimeTypes['.docx']).toBe(
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     );
+  },
+};
+
+export const RejectionIsAnnounced: Story = {
+  args: { accept: 'application/pdf' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    // The alert must be there before its text, or some screen readers miss the first one.
+    const alert = canvas.getByRole('alert');
+    await expect(alert).toBeEmptyDOMElement();
+    await expect(alert).toHaveAttribute('aria-atomic', 'true');
+    // Empty, it must not add a gap below the control.
+    const root = alert.parentElement!;
+    const { height } = root.getBoundingClientRect();
+    alert.style.display = 'none';
+    await expect(root.getBoundingClientRect().height).toBe(height);
+    alert.style.display = '';
+
+    injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
+    await waitFor(() => expect(alert).toHaveTextContent('Tiedostomuotoa ei tueta'));
+    await expect(
+      canvas.getByRole('button', { name: /Valitse tiedostoja/ })
+    ).toHaveAccessibleDescription(expect.stringContaining('Tiedostomuotoa ei tueta'));
+    await expect(canvas.getAllByText('Tiedostomuotoa ei tueta')).toHaveLength(1);
+
+    // The same message again must still change the DOM, or it is not announced.
+    const firstText = alert.firstChild;
+    injectFiles(hiddenInput(canvasElement), [makeFile('toinen.png', 'image/png')]);
+    await waitFor(() => expect(alert.firstChild).not.toBe(firstText));
+    await expect(canvas.getByRole('alert')).toBe(alert);
+    await expect(alert).toHaveTextContent(/^Tiedostomuotoa ei tueta$/);
+
+    await userEvent.upload(hiddenInput(canvasElement), makeFile('ok.pdf'));
+    await waitFor(() => expect(alert).toBeEmptyDOMElement());
+    await expect(canvas.getByRole('alert')).toBe(alert);
+  },
+};
+
+export const ConsumerErrorIsNotAnnounced: Story = {
+  args: { accept: 'application/pdf', error: 'Lataus epäonnistui', onReject: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Lataus epäonnistui')).toBeInTheDocument();
+    await expect(canvas.getByRole('alert')).toBeEmptyDOMElement();
+
+    injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
+    await waitFor(() => expect(args.onReject).toHaveBeenCalled());
+    await expect(canvas.getByRole('alert')).toBeEmptyDOMElement();
   },
 };

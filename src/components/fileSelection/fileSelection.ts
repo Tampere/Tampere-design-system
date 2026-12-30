@@ -8,7 +8,7 @@ import type { FileRejection, FileRejectionReason } from './types.ts';
  * (`application/pdf`), wildcard MIME (`image/*`) or extension (`.pdf`).
  * An empty/absent `accept` matches everything, as the native attribute does.
  */
-export const matchesAccept = (file: File, accept?: string): boolean => {
+export function matchesAccept(file: File, accept?: string): boolean {
   if (!accept) return true;
 
   return accept
@@ -24,14 +24,15 @@ export const matchesAccept = (file: File, accept?: string): boolean => {
       if (entry.endsWith('/*')) return file.type.toLowerCase().startsWith(entry.slice(0, -1));
       return file.type.toLowerCase() === entry;
     });
-};
+}
 
 /**
  * Identity check for a picked file. `File` has no id, so name + size +
  * lastModified is the closest thing to one.
  */
-export const isSameFile = (a: File, b: File): boolean =>
-  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+export function isSameFile(a: File, b: File): boolean {
+  return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+}
 
 export interface ValidateFilesOptions {
   accept?: string;
@@ -52,23 +53,25 @@ export interface ValidateFilesResult {
  * multi-file mode, where `undefined` means no cap at all. Single-file mode is
  * always 1, whatever `maxFiles` says.
  */
-const effectiveLimit = ({
+function effectiveLimit({
   multiple,
   maxFiles,
 }: {
   multiple?: boolean;
   maxFiles?: number;
-}): number | undefined => (multiple ? maxFiles : 1);
+}): number | undefined {
+  return multiple ? maxFiles : 1;
+}
 
 /**
  * Validates a batch of picked or dropped files in a fixed order — type, then
  * size, then remaining capacity — and returns both outcomes in one pass. Used
  * for the picker path and the drop path alike, so the two cannot disagree.
  */
-export const validateFiles = (
+export function validateFiles(
   incoming: File[],
   { accept, maxSize, maxFiles, multiple, existing }: ValidateFilesOptions
-): ValidateFilesResult => {
+): ValidateFilesResult {
   const accepted: File[] = [];
   const rejections: FileRejection[] = [];
 
@@ -101,7 +104,7 @@ export const validateFiles = (
   });
 
   return { accepted, rejections };
-};
+}
 
 /**
  * Whole units read better than "5,0 MB"; sub-megabyte limits read better in
@@ -109,7 +112,7 @@ export const validateFiles = (
  * "1.5 MB"), unlike `toFixed`'s always-a-dot output — swapped in after
  * rounding, once a genuine fraction survives the whole-unit check above.
  */
-const formatFileSize = (bytes: number): string => {
+function formatFileSize(bytes: number): string {
   const trim = (value: number) => {
     const rounded = value.toFixed(1);
     return rounded.endsWith('.0') ? rounded.slice(0, -2) : rounded.replace('.', ',');
@@ -118,7 +121,7 @@ const formatFileSize = (bytes: number): string => {
   const megabytes = bytes / 1024 / 1024;
   if (megabytes < 1) return `${trim(bytes / 1024)} kB`;
   return `${trim(megabytes)} MB`;
-};
+}
 
 export interface RejectionMessageOptions {
   maxSize?: number;
@@ -130,10 +133,10 @@ export interface RejectionMessageOptions {
  * Derives the single Finnish error line for a batch of rejections. Figma
  * specifies one error slot, so the first reason in validation order wins.
  */
-export const deriveRejectionMessage = (
+export function deriveRejectionMessage(
   rejections: FileRejection[],
   { maxSize, maxFiles, multiple }: RejectionMessageOptions
-): string | undefined => {
+): string | undefined {
   if (rejections.length === 0) return undefined;
 
   const precedence: FileRejectionReason[] = ['type', 'size', 'count'];
@@ -159,11 +162,12 @@ export const deriveRejectionMessage = (
     default:
       return undefined;
   }
-};
+}
 
 /** Finnish count agreement: singular nominative for one, partitive above that. */
-export const defaultSelectedCountLabel = (count: number): string =>
-  count === 1 ? '1 tiedosto valittu' : `${count} tiedostoa valittu`;
+export function defaultSelectedCountLabel(count: number): string {
+  return count === 1 ? '1 tiedosto valittu' : `${count} tiedostoa valittu`;
+}
 
 export interface StatusTextOptions {
   files: File[];
@@ -176,16 +180,16 @@ export interface StatusTextOptions {
  * The status line both controls show: the placeholder when empty, the filename
  * in single-file mode (as a native file input does), otherwise a count.
  */
-export const getStatusText = ({
+export function getStatusText({
   files,
   multiple,
   placeholder,
   selectedCountLabel,
-}: StatusTextOptions): string => {
+}: StatusTextOptions): string {
   if (files.length === 0) return placeholder;
   if (!multiple) return files[0].name;
   return selectedCountLabel(files.length);
-};
+}
 
 /**
  * `FileButton`'s payload type widens to `File | File[] | null` when `multiple`
@@ -194,10 +198,10 @@ export const getStatusText = ({
  * Normalises them. Shared so `FileInput` and `Dropzone` read the picker
  * identically.
  */
-export const toFileArray = (picked: File[] | File | null): File[] => {
+export function toFileArray(picked: File[] | File | null): File[] {
   if (!picked) return [];
   return Array.isArray(picked) ? picked : [picked];
-};
+}
 
 export interface UseFileSelectionOptions {
   value?: File[];
@@ -215,7 +219,7 @@ export interface UseFileSelectionOptions {
  * Owns the selection for both file controls: controlled/uncontrolled state,
  * validation of every incoming batch, and the derived error line.
  */
-export const useFileSelection = ({
+export function useFileSelection({
   value,
   defaultValue,
   onChange,
@@ -225,7 +229,7 @@ export const useFileSelection = ({
   maxFiles,
   multiple,
   rejectionMessage,
-}: UseFileSelectionOptions) => {
+}: UseFileSelectionOptions) {
   // Single-file mode allows only one selection, but `value`/`defaultValue`
   // are plain `File[]` — nothing at the type level stops a caller from
   // passing more than one. Clamp both the controlled and uncontrolled path
@@ -236,6 +240,7 @@ export const useFileSelection = ({
 
   const [internalFiles, setInternalFiles] = useState<File[]>(clampToLimit(defaultValue ?? []));
   const [rejections, setRejections] = useState<FileRejection[]>([]);
+  const [rejectionCount, setRejectionCount] = useState(0);
 
   const isControlled = value !== undefined;
   const files = isControlled ? clampToLimit(value) : internalFiles;
@@ -260,6 +265,7 @@ export const useFileSelection = ({
     });
 
     setRejections(rejected);
+    if (rejected.length > 0) setRejectionCount((count) => count + 1);
     // Commit before notifying about rejections: a throwing onReject must not
     // be able to abort the files this same batch already proved valid.
     if (accepted.length > 0) {
@@ -280,14 +286,14 @@ export const useFileSelection = ({
       : (rejectionMessage?.(rejections) ??
         deriveRejectionMessage(rejections, { maxSize, maxFiles, multiple }));
 
-  return { files, addFiles, removeFile, rejectionMessage: message };
-};
+  return { files, addFiles, removeFile, rejectionMessage: message, rejectionCount };
+}
 
 export type FieldStatus = 'default' | 'error' | 'disabled';
 
 /** Which visual state a file control's label, border and status text take. */
-export const getFieldStatus = (hasError: boolean, disabled?: boolean): FieldStatus => {
+export function getFieldStatus(hasError: boolean, disabled?: boolean): FieldStatus {
   if (hasError) return 'error';
   if (disabled) return 'disabled';
   return 'default';
-};
+}

@@ -16,6 +16,7 @@ import {
   description,
   errorMessage,
   label,
+  rejectionAlert,
   visuallyHidden,
 } from '../fileSelection/fieldChrome.css.ts';
 import type { FileSelectionProps } from '../fileSelection/types.ts';
@@ -47,9 +48,10 @@ export interface DropzoneProps extends FileSelectionProps {
  * ends in a clear error message instead. `unmappedExtensions` lets the caller
  * warn about that silent, dev-visible-only degradation.
  */
-const toMimeList = (
-  accept?: string
-): { mimeTypes: string[] | undefined; unmappedExtensions: string[] } => {
+function toMimeList(accept?: string): {
+  mimeTypes: string[] | undefined;
+  unmappedExtensions: string[];
+} {
   if (!accept) return { mimeTypes: undefined, unmappedExtensions: [] };
   const entries = accept
     .split(',')
@@ -74,7 +76,7 @@ const toMimeList = (
       unmappedExtensions.length === 0 && mimeTypes.length > 0 ? [...new Set(mimeTypes)] : undefined,
     unmappedExtensions,
   };
-};
+}
 
 /**
  * The recommended TREDS upload control: a drop area with a picker button.
@@ -159,6 +161,7 @@ export const Dropzone = ({
     addFiles,
     removeFile,
     rejectionMessage: derivedMessage,
+    rejectionCount,
   } = useFileSelection({
     value,
     defaultValue,
@@ -172,6 +175,7 @@ export const Dropzone = ({
   });
 
   const message = error ?? derivedMessage;
+  const showsRejection = error == null && !!derivedMessage;
   const status = getFieldStatus(!!message, disabled);
 
   const describedBy = [
@@ -188,7 +192,7 @@ export const Dropzone = ({
       id={fieldId}
       label={inputLabel}
       description={helperText}
-      error={message}
+      error={error}
       unstyled
       classNames={{
         root,
@@ -313,6 +317,15 @@ export const Dropzone = ({
         disabled={disabled}
         onEmptied={() => buttonRef.current?.focus()}
       />
+      {/* See FileInput.tsx for why the alert is always rendered and `aria-atomic`, its
+          text is keyed, and a consumer `error` stays out of it. */}
+      <div role="alert" aria-atomic="true" className={rejectionAlert}>
+        {showsRejection && (
+          <p key={rejectionCount} id={errorId} className={errorMessage}>
+            {derivedMessage}
+          </p>
+        )}
+      </div>
     </Input.Wrapper>
   );
 };

@@ -14,6 +14,7 @@ import {
   description,
   errorMessage,
   label,
+  rejectionAlert,
   visuallyHidden,
 } from '../fileSelection/fieldChrome.css.ts';
 import type { FileSelectionProps } from '../fileSelection/types.ts';
@@ -87,6 +88,7 @@ export const FileInput = ({
     addFiles,
     removeFile,
     rejectionMessage: derivedMessage,
+    rejectionCount,
   } = useFileSelection({
     value,
     defaultValue,
@@ -101,6 +103,7 @@ export const FileInput = ({
 
   // A consumer-level error always wins over a derived rejection message.
   const message = error ?? derivedMessage;
+  const showsRejection = error == null && !!derivedMessage;
   const status = getFieldStatus(!!message, disabled);
 
   const describedBy = [
@@ -116,7 +119,8 @@ export const FileInput = ({
       id={fieldId}
       label={inputLabel}
       description={helperText}
-      error={message}
+      // Outside the alert below, so a consumer `error` isn't announced on mount (#224).
+      error={error}
       unstyled
       classNames={{
         root,
@@ -199,6 +203,18 @@ export const FileInput = ({
         disabled={disabled}
         onEmptied={() => buttonRef.current?.focus()}
       />
+      {/* Always rendered: some screen readers miss an alert that is added together
+          with its text. The role implies `aria-atomic`, but VoiceOver on iOS needs it
+          set to read a second rejection (WCAG technique ARIA19). */}
+      <div role="alert" aria-atomic="true" className={rejectionAlert}>
+        {showsRejection && (
+          // The key replaces the text on every rejection: a repeated, identical
+          // message would otherwise leave the DOM unchanged and not be announced.
+          <p key={rejectionCount} id={errorId} className={errorMessage}>
+            {derivedMessage}
+          </p>
+        )}
+      </div>
     </Input.Wrapper>
   );
 };
