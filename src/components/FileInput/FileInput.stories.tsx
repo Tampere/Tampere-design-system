@@ -419,3 +419,39 @@ export const AcceptedFilesCommitBeforeOnRejectFires: Story = {
     await expect(mixedBatchCallOrder).toEqual(['onChange', 'onReject']);
   },
 };
+
+export const RejectionIsAnnounced: Story = {
+  args: { accept: 'application/pdf' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+
+    injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
+    const alert = await canvas.findByRole('alert');
+    await expect(alert).toHaveTextContent('Tiedostomuotoa ei tueta');
+    await expect(canvas.getAllByText('Tiedostomuotoa ei tueta')).toHaveLength(1);
+
+    // The same message again must still change the DOM, or it is not announced.
+    const firstText = alert.firstChild;
+    injectFiles(hiddenInput(canvasElement), [makeFile('toinen.png', 'image/png')]);
+    await waitFor(() => expect(alert.firstChild).not.toBe(firstText));
+    await expect(canvas.getByRole('alert')).toBe(alert);
+    await expect(alert).toHaveTextContent(/^Tiedostomuotoa ei tueta$/);
+
+    await userEvent.upload(hiddenInput(canvasElement), makeFile('ok.pdf'));
+    await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
+  },
+};
+
+export const ConsumerErrorIsNotAnnounced: Story = {
+  args: { accept: 'application/pdf', error: 'Lataus epäonnistui', onReject: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Lataus epäonnistui')).toBeInTheDocument();
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+
+    injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
+    await waitFor(() => expect(args.onReject).toHaveBeenCalled());
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+  },
+};

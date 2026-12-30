@@ -240,6 +240,7 @@ export function useFileSelection({
 
   const [internalFiles, setInternalFiles] = useState<File[]>(clampToLimit(defaultValue ?? []));
   const [rejections, setRejections] = useState<FileRejection[]>([]);
+  const [rejectionCount, setRejectionCount] = useState(0);
 
   const isControlled = value !== undefined;
   const files = isControlled ? clampToLimit(value) : internalFiles;
@@ -264,6 +265,7 @@ export function useFileSelection({
     });
 
     setRejections(rejected);
+    if (rejected.length > 0) setRejectionCount((count) => count + 1);
     // Commit before notifying about rejections: a throwing onReject must not
     // be able to abort the files this same batch already proved valid.
     if (accepted.length > 0) {
@@ -284,7 +286,7 @@ export function useFileSelection({
       : (rejectionMessage?.(rejections) ??
         deriveRejectionMessage(rejections, { maxSize, maxFiles, multiple }));
 
-  return { files, addFiles, removeFile, rejectionMessage: message };
+  return { files, addFiles, removeFile, rejectionMessage: message, rejectionCount };
 }
 
 export type FieldStatus = 'default' | 'error' | 'disabled';

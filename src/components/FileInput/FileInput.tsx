@@ -87,6 +87,7 @@ export const FileInput = ({
     addFiles,
     removeFile,
     rejectionMessage: derivedMessage,
+    rejectionCount,
   } = useFileSelection({
     value,
     defaultValue,
@@ -101,6 +102,7 @@ export const FileInput = ({
 
   // A consumer-level error always wins over a derived rejection message.
   const message = error ?? derivedMessage;
+  const showsRejection = error == null && !!derivedMessage;
   const status = getFieldStatus(!!message, disabled);
 
   const describedBy = [
@@ -116,7 +118,11 @@ export const FileInput = ({
       id={fieldId}
       label={inputLabel}
       description={helperText}
-      error={message}
+      // The key replaces the text on every rejection: a repeated, identical
+      // message would otherwise leave the DOM unchanged and not be announced.
+      error={showsRejection ? <span key={rejectionCount}>{message}</span> : message}
+      // Rejections only, so a consumer `error` isn't announced on mount (#224).
+      errorProps={showsRejection ? { role: 'alert' } : undefined}
       unstyled
       classNames={{
         root,

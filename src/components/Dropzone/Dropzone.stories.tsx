@@ -361,7 +361,8 @@ export const MixedDropAcceptsValidFileAndReportsRejection: Story = {
       const row = canvas.getByRole('listitem');
       await expect(within(row).getByText('ok.pdf')).toBeInTheDocument();
     });
-    await expect(canvas.getByText('Tiedostomuotoa ei tueta')).toBeInTheDocument();
+    await expect(canvas.getByRole('alert')).toHaveTextContent('Tiedostomuotoa ei tueta');
+    await expect(canvas.getByRole('status')).toHaveTextContent('1 tiedosto valittu');
     await expect(args.onChange).toHaveBeenCalled();
     await expect(args.onReject).toHaveBeenCalled();
   },
@@ -658,5 +659,41 @@ export const ExtensionMimeTypesTableIsWellFormed: Story = {
     await expect(extensionMimeTypes['.docx']).toBe(
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
     );
+  },
+};
+
+export const RejectionIsAnnounced: Story = {
+  args: { accept: 'application/pdf' },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+
+    injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
+    const alert = await canvas.findByRole('alert');
+    await expect(alert).toHaveTextContent('Tiedostomuotoa ei tueta');
+    await expect(canvas.getAllByText('Tiedostomuotoa ei tueta')).toHaveLength(1);
+
+    // The same message again must still change the DOM, or it is not announced.
+    const firstText = alert.firstChild;
+    injectFiles(hiddenInput(canvasElement), [makeFile('toinen.png', 'image/png')]);
+    await waitFor(() => expect(alert.firstChild).not.toBe(firstText));
+    await expect(canvas.getByRole('alert')).toBe(alert);
+    await expect(alert).toHaveTextContent(/^Tiedostomuotoa ei tueta$/);
+
+    await userEvent.upload(hiddenInput(canvasElement), makeFile('ok.pdf'));
+    await waitFor(() => expect(canvas.queryByRole('alert')).not.toBeInTheDocument());
+  },
+};
+
+export const ConsumerErrorIsNotAnnounced: Story = {
+  args: { accept: 'application/pdf', error: 'Lataus epäonnistui', onReject: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('Lataus epäonnistui')).toBeInTheDocument();
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
+
+    injectFiles(hiddenInput(canvasElement), [makeFile('kuva.png', 'image/png')]);
+    await waitFor(() => expect(args.onReject).toHaveBeenCalled());
+    await expect(canvas.queryByRole('alert')).not.toBeInTheDocument();
   },
 };

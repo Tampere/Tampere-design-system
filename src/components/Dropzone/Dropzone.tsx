@@ -160,6 +160,7 @@ export const Dropzone = ({
     addFiles,
     removeFile,
     rejectionMessage: derivedMessage,
+    rejectionCount,
   } = useFileSelection({
     value,
     defaultValue,
@@ -173,6 +174,7 @@ export const Dropzone = ({
   });
 
   const message = error ?? derivedMessage;
+  const showsRejection = error == null && !!derivedMessage;
   const status = getFieldStatus(!!message, disabled);
 
   const describedBy = [
@@ -189,7 +191,9 @@ export const Dropzone = ({
       id={fieldId}
       label={inputLabel}
       description={helperText}
-      error={message}
+      // See FileInput.tsx for why the rejection text is keyed and alone gets the role.
+      error={showsRejection ? <span key={rejectionCount}>{message}</span> : message}
+      errorProps={showsRejection ? { role: 'alert' } : undefined}
       unstyled
       classNames={{
         root,
